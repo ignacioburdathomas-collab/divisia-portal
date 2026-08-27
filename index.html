@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divisia · Inteligencia Cambiaria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  /* ============ TOKENS — tema único claro, comprometido a propósito.
+     El hero es un mundo navy por diseño; el cuerpo es blanco (decisión del cliente).
+     Todo color se pinta explícito para no heredar el ground del host. ============ */
+  :root{
+    --navy:#0A1B33;          /* ground del hero, marca */
+    --navy-elev:#132B4D;     /* superficies sobre navy */
+    --navy-line:#22406b;     /* hairlines sobre navy */
+    --ink:#0F2A47;           /* tinta cuerpo */
+    --ink-soft:#40566e;      /* texto secundario */
+    --ink-faint:#7186a0;     /* texto terciario / captions */
+    --paper:#FFFFFF;         /* fondo cuerpo */
+    --surface:#F7F5F2;       /* superficie suave, sesgo cálido hacia terracota */
+    --surface-2:#EFEBE5;     /* superficie 2 */
+    --line:#E3DED6;          /* borde cuerpo */
+    --line-strong:#D3CCC0;
+    --teal:#127C93;          /* acento estructural + citas al T.O. */
+    --teal-dark:#0C5C6E;
+    --teal-wash:#E7F1F3;
+    --amber:#D98324;         /* señal: en vivo, con moderación */
+    --risk:#B3261E;          /* rojo riesgo */
+    --risk-wash:#FBEBE9;
+    --opp:#1B7A45;           /* verde oportunidad */
+    --opp-wash:#E8F3EC;
+    /* degradé IA — EXCLUSIVO de la "ia" y de las acciones del agente */
+    --ia-1:#F0B08A; --ia-2:#D97757; --ia-3:#C05F3E;
+    --ia-grad:linear-gradient(120deg,var(--ia-1) 0%,var(--ia-2) 55%,var(--ia-3) 100%);
+
+    --maxw:1140px;
+    --r-sm:8px; --r-md:12px; --r-lg:18px; --r-xl:26px;
+    --shadow:0 1px 2px rgba(15,42,71,.05),0 8px 28px rgba(15,42,71,.07);
+    --shadow-lg:0 24px 60px rgba(10,27,51,.16);
+    --sans:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+    --serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+    --mono:"IBM Plex Mono",ui-monospace,"Cascadia Code",monospace;
+    --brand:"Figtree","Segoe UI",system-ui,sans-serif;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  a{color:inherit}
+  ::selection{background:rgba(18,124,147,.18)}
+  :focus-visible{outline:2.5px solid var(--teal);outline-offset:3px;border-radius:4px}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+
+  /* ============ WORDMARK ============ */
+  .wordmark{font-family:var(--brand);font-weight:600;letter-spacing:-.025em;line-height:1;display:inline-flex;align-items:flex-start}
+  .wordmark .ia{
+    background:var(--ia-grad);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;
+  }
+  .spark{position:relative;display:inline-block;width:0}
+  .spark svg{position:absolute}
+
+  /* ============ HERO (navy) ============ */
+  .hero{
+    position:relative;background:var(--navy);color:#fff;overflow:hidden;
+    border-bottom:1px solid var(--navy-line);
+  }
+  .hero::before{ /* textura de puntos, muy sutil */
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:22px 22px;mask-image:radial-gradient(120% 90% at 50% 0%,#000 40%,transparent 78%);
+  }
+  .hero::after{ /* halo terracota tenue, atmósfera del agente */
+    content:"";position:absolute;top:-30%;left:50%;width:900px;height:600px;transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(217,119,87,.16),transparent 62%);pointer-events:none;
+  }
+  .hero-inner{position:relative;z-index:1}
+
+  .nav{display:flex;align-items:center;justify-content:space-between;padding-top:22px;gap:18px}
+  .nav .wordmark{font-size:26px}
+  .nav-links{display:flex;gap:26px;align-items:center;font-size:14.5px;color:#c4d2e6}
+  .nav-links a{text-decoration:none;transition:color .15s}
+  .nav-links a:hover{color:#fff}
+  .nav-cta{
+    font-family:var(--sans);font-weight:600;font-size:14px;color:#fff;text-decoration:none;
+    padding:9px 16px;border:1px solid var(--navy-line);border-radius:999px;background:rgba(255,255,255,.03);
+    transition:border-color .15s,background .15s;
+  }
+  .nav-cta:hover{border-color:var(--ia-2);background:rgba(217,119,87,.1)}
+  @media(max-width:720px){.nav-links{display:none}}
+
+  .hero-core{text-align:center;padding:clamp(38px,7vw,74px) 0 8px}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:#8ea6c4;display:inline-flex;align-items:center;gap:9px;margin-bottom:22px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--ia-2);box-shadow:0 0 0 4px rgba(217,119,87,.18)}
+  .hero h1{
+    font-family:var(--serif);font-weight:500;font-size:clamp(34px,5.4vw,60px);line-height:1.06;
+    letter-spacing:-.01em;margin:0 auto;max-width:20ch;text-wrap:balance;
+  }
+  .hero h1 em{font-style:italic;color:#d8e3f2}
+  .hero-sub{
+    margin:20px auto 0;max-width:56ch;font-size:clamp(15px,1.7vw,17.5px);color:#b7c6dd;line-height:1.6;
+  }
+
+  /* ---- barra del agente: protagonista ---- */
+  .agent{
+    margin:34px auto 0;max-width:760px;text-align:left;position:relative;
+  }
+  .agent-bar{
+    display:flex;align-items:center;gap:14px;background:#fff;border-radius:var(--r-xl);
+    padding:16px 16px 16px 22px;box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.4);
+  }
+  .agent-mark{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center}
+  .agent-input{
+    flex:1;border:0;font-family:var(--sans);font-size:clamp(15px,1.9vw,17px);color:var(--ink);
+    background:transparent;min-width:0;
+  }
+  .agent-input::placeholder{color:#93a1b5}
+  .agent-input:focus{outline:none}
+  .agent-send{
+    flex:0 0 auto;border:0;cursor:pointer;color:#fff;font-family:var(--sans);font-weight:600;font-size:14.5px;
+    padding:12px 20px;border-radius:999px;background:var(--ia-grad);display:inline-flex;align-items:center;gap:8px;
+    box-shadow:0 6px 16px rgba(192,95,62,.32);transition:transform .12s,filter .15s;white-space:nowrap;
+  }
+  .agent-send:hover{filter:brightness(1.05);transform:translateY(-1px)}
+  .agent-send:active{transform:translateY(0)}
+  .agent-hint{
+    font-family:var(--mono);font-size:11.5px;color:#7d93b0;text-align:center;margin-top:12px;
+    letter-spacing:.02em;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:18px}
+  .chip-q{
+    font-size:13.5px;color:#d3ddec;background:rgba(255,255,255,.05);border:1px solid var(--navy-line);
+    padding:8px 14px;border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s,color .15s;
+    font-family:var(--sans);
+  }
+  .chip-q:hover{border-color:var(--ia-2);color:#fff;background:rgba(217,119,87,.12)}
+
+  /* ---- tira-instrumento: estado del régimen ---- */
+  .instrument{
+    margin:46px auto 0;max-width:920px;background:var(--navy-elev);border:1px solid var(--navy-line);
+    border-radius:var(--r-lg);padding:6px;
+  }
+  .metrics-row{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+  .metric{flex:1 1 0;padding:11px 14px;position:relative;min-width:118px}
+  .metric + .metric{border-left:1px solid var(--navy-line)}
+  .metric .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#8299b8;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .metric .v{font-family:var(--serif);font-size:23px;line-height:1.1;margin-top:4px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .metric .d{font-family:var(--mono);font-size:11px;margin-top:3px;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+  .up{color:#35D07E}.down{color:#FF5B52}
+  .up,.down{animation:blink 1.15s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.42}}
+  .live{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(217,131,36,.22);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .metric.comm{min-width:132px}
+  .metric.comm .v{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:.01em}
+  .instrument-foot{
+    width:100%;text-align:right;padding:8px 14px 6px;font-family:var(--mono);font-size:10.5px;color:#6c82a1;letter-spacing:.03em;
+  }
+  @media(prefers-reduced-motion:reduce){.live,.up,.down{animation:none}}
+
+  .hero-pad{height:clamp(48px,7vw,80px)}
+
+  /* ============ CUERPO (blanco) ============ */
+  section{padding:clamp(46px,7vw,80px) 0}
+  .sec-head{max-width:60ch;margin-bottom:34px}
+  .kicker{
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);
+    display:inline-flex;align-items:center;gap:9px;margin-bottom:14px;
+  }
+  .kicker::before{content:"";width:22px;height:1px;background:var(--teal)}
+  h2.title{font-family:var(--serif);font-weight:500;font-size:clamp(27px,3.6vw,39px);line-height:1.1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+  .sec-head p{color:var(--ink-soft);font-size:16px;margin:14px 0 0;max-width:58ch}
+
+  /* ---- bento drill-down ---- */
+  .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:860px){.bento{grid-template-columns:1fr}}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px 24px 22px;
+    display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .16s,box-shadow .16s,border-color .16s;
+    text-decoration:none;color:inherit;position:relative;overflow:hidden;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--line-strong)}
+  .card .flux{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);display:flex;align-items:center;justify-content:space-between}
+  .card h3{font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.1;margin:12px 0 8px}
+  .card p{font-size:14.5px;color:var(--ink-soft);margin:0 0 18px}
+  .card .refs{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto}
+  .card .arrow{position:absolute;top:24px;right:22px;color:var(--ink-faint);transition:color .16s,transform .16s}
+  .card:hover .arrow{color:var(--teal);transform:translate(2px,-2px)}
+  .icon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--teal-wash);color:var(--teal-dark);margin-bottom:4px}
+
+  /* chip de cita al T.O. — sistema de diseño */
+  .cite{
+    font-family:var(--mono);font-size:12px;font-weight:500;color:var(--teal-dark);background:var(--teal-wash);
+    border:1px solid #cfe4e8;border-radius:6px;padding:3px 8px;letter-spacing:.01em;display:inline-flex;align-items:center;gap:5px;
+    white-space:nowrap;
+  }
+  .cite::before{content:"§";opacity:.55;font-weight:600}
+
+  /* ---- muestra de respuesta del agente ---- */
+  .answer-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:start}
+  @media(max-width:900px){.answer-wrap{grid-template-columns:1fr}}
+  .thread{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:8px;box-shadow:var(--shadow)}
+  .bubble-q{
+    background:var(--navy);color:#fff;border-radius:14px 14px 14px 4px;padding:14px 18px;font-size:15px;
+    max-width:90%;margin:8px 8px 0;
+  }
+  .bubble-a{padding:20px 20px 8px;position:relative}
+  .who{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+  .who .badge{width:26px;height:26px;border-radius:8px;background:var(--navy);display:grid;place-items:center}
+  .who .name{font-family:var(--brand);font-weight:600;font-size:14px;letter-spacing:-.02em}
+  .who .name .ia{background:var(--ia-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bubble-a p{font-size:14.5px;color:var(--ink);margin:0 0 12px;line-height:1.6}
+  .bubble-a strong{color:var(--ink);font-weight:600}
+  .route{border-top:1px dashed var(--line-strong);margin-top:6px;padding-top:14px;display:flex;flex-direction:column;gap:10px}
+  .route-row{display:flex;gap:11px;align-items:flex-start;font-size:13.5px}
+  .route-row .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:5px;flex:0 0 auto;margin-top:1px}
+  .tag.step{background:var(--teal-wash);color:var(--teal-dark)}
+  .tag.risk{background:var(--risk-wash);color:var(--risk)}
+  .tag.opp{background:var(--opp-wash);color:var(--opp)}
+  .route-row span{color:var(--ink-soft)}
+  .answer-note{align-self:start}
+  .answer-note h3{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.12;margin:0 0 14px}
+  .answer-note ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:16px}
+  .answer-note li{display:flex;gap:13px;font-size:14.5px;color:var(--ink-soft)}
+  .answer-note li b{color:var(--ink);font-weight:600;display:block;margin-bottom:2px;font-size:14.5px}
+  .num{font-family:var(--mono);font-size:12px;color:var(--teal);border:1px solid var(--teal);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;flex:0 0 auto;font-weight:500}
+
+  /* ---- radar ---- */
+  .radar{background:var(--surface);border-top:1px solid var(--line)}
+  .radar-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  @media(max-width:820px){.radar-grid{grid-template-columns:1fr}}
+  .radar-col h3{font-family:var(--sans);font-weight:600;font-size:14px;letter-spacing:.02em;display:flex;align-items:center;gap:9px;margin:0 0 16px;text-transform:uppercase}
+  .radar-col h3 .sw{width:10px;height:10px;border-radius:3px}
+  .r-item{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px;margin-bottom:12px;border-left-width:3px}
+  .r-item.risk{border-left-color:var(--risk)}
+  .r-item.opp{border-left-color:var(--opp)}
+  .r-item .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+  .r-item .rt{font-weight:600;font-size:14.5px;color:var(--ink);line-height:1.3}
+  .r-item p{margin:0;font-size:13.5px;color:var(--ink-soft);line-height:1.5}
+
+  /* ---- CTA final ---- */
+  .closer{background:var(--navy);color:#fff;text-align:center;position:relative;overflow:hidden}
+  .closer::after{content:"";position:absolute;bottom:-40%;left:50%;width:780px;height:520px;transform:translateX(-50%);background:radial-gradient(circle,rgba(217,119,87,.15),transparent 62%);pointer-events:none}
+  .closer .inner{position:relative;z-index:1;max-width:640px;margin:0 auto}
+  .closer h2{font-family:var(--serif);font-weight:500;font-size:clamp(28px,4vw,43px);line-height:1.1;margin:0;text-wrap:balance}
+  .closer p{color:#b7c6dd;font-size:16.5px;margin:18px auto 28px;max-width:48ch}
+  .closer .btn{
+    display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:600;font-size:15.5px;color:#fff;
+    text-decoration:none;padding:15px 28px;border-radius:999px;background:var(--ia-grad);box-shadow:0 10px 28px rgba(192,95,62,.36);
+    transition:transform .12s,filter .15s;
+  }
+  .closer .btn:hover{filter:brightness(1.05);transform:translateY(-2px)}
+
+  footer{background:var(--navy);color:#8299b8;border-top:1px solid var(--navy-line);padding:30px 0;font-size:13px}
+  .foot-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .foot-inner .wordmark{font-size:19px;color:#fff}
+  .foot-inner .disc{font-family:var(--mono);font-size:11px;color:#6c82a1;max-width:52ch;line-height:1.5}
+
+  /* ---- superficie interactiva de respuesta ---- */
+  .ans-caption{font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:var(--ink-faint);margin-bottom:13px;display:flex;align-items:center;gap:8px}
+  .ans-caption .d{width:6px;height:6px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+  .qselect{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .qpill{font-family:var(--sans);font-size:12.5px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);cursor:pointer;transition:border-color .15s,background .15s,color .15s;line-height:1.2}
+  .qpill:hover{border-color:var(--line-strong);color:var(--ink)}
+  .qpill[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .ans-cites{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+  /* gate de razonamiento en vivo — es una acción del agente, por eso lleva terracota */
+  .gate{margin-top:16px;border-radius:14px;border:1px solid #f0d9cd;background:linear-gradient(180deg,#ffffff,#fdf5f0);padding:15px 17px;display:flex;gap:13px;align-items:flex-start;position:relative;overflow:hidden}
+  .gate::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--ia-grad)}
+  .gate .lk{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:var(--ia-grad);display:grid;place-items:center;color:#fff;box-shadow:0 4px 12px rgba(192,95,62,.3)}
+  .gate .gtxt b{display:block;font-size:13.5px;color:var(--ink);font-weight:600;margin-bottom:3px}
+  .gate .gtxt p{margin:0 0 11px;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+  .gate-cta{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ia-3);background:#fff;border:1px solid #eccbbb;border-radius:999px;padding:8px 14px;display:inline-flex;align-items:center;gap:7px;cursor:not-allowed}
+  .gate-cta .dot{width:6px;height:6px;border-radius:50%;background:var(--ia-2)}
+
+  /* ---- ventana de chat en vivo (hero) ---- */
+  .hchat{margin:16px auto 0;max-width:760px;background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.35);overflow:hidden;text-align:left}
+  .hchat-body{position:relative;max-height:62vh;overflow-y:auto;padding:16px 16px 20px;display:flex;flex-direction:column;gap:14px}
+  .msg-u{align-self:flex-end;max-width:85%;background:var(--navy);color:#fff;border-radius:14px 14px 4px 14px;padding:11px 16px;font-size:14.5px;line-height:1.45}
+  .msg-a{align-self:stretch;max-width:100%}
+  .msg-a .bubble-a{padding:15px 18px 10px}
+  .think{display:flex;align-items:center;gap:11px;padding:14px 18px}
+  .spinner{width:16px;height:16px;border-radius:50%;border:2px solid var(--surface-2);border-top-color:var(--ia-2);animation:spin .7s linear infinite;flex:0 0 auto}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .think-txt{font-family:var(--mono);font-size:12px;color:var(--ink-soft);letter-spacing:.01em}
+  .rv{opacity:0;transform:translateY(7px)}
+  .rv.rv-in{opacity:1;transform:none;transition:opacity .34s ease,transform .34s ease}
+  @media(prefers-reduced-motion:reduce){.spinner{animation:none}.rv,.rv.rv-in{opacity:1;transform:none;transition:none}}
+
+  /* ---- chips de cita clickeables + modal de texto original ---- */
+  .cite.clk{cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+  .cite.clk:hover{background:#d6e9ee;border-color:var(--teal);color:var(--teal-dark)}
+  .cmodal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+  .cmodal[hidden]{display:none}
+  .cmodal-back{position:absolute;inset:0;background:rgba(10,27,51,.55);backdrop-filter:blur(2px)}
+  .cmodal-card{position:relative;z-index:1;background:var(--paper);border-radius:var(--r-lg);max-width:640px;width:100%;max-height:82vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);overflow:hidden;animation:popin .18s ease}
+  @keyframes popin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+  .cmodal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+  .cmodal-id{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .cmodal-kind{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+  .cmodal-num{font-family:var(--serif);font-size:24px;line-height:1;color:var(--ink);font-weight:500}
+  .cmodal-x{flex:0 0 auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);cursor:pointer;font-size:13px;line-height:1;display:grid;place-items:center;transition:background .12s}
+  .cmodal-x:hover{background:var(--surface)}
+  .cmodal-body{padding:18px 20px;overflow-y:auto;font-family:var(--mono);font-size:13px;line-height:1.62;color:var(--ink);white-space:pre-wrap}
+  .cmodal-foot{padding:12px 20px 15px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--ink-faint);line-height:1.4}
+  @media(prefers-reduced-motion:reduce){.cmodal-card{animation:none}}
+</style>
+</head>
+<body>
+
+
+<!-- ======================================================= HERO -->
+<header class="hero">
+  <div class="hero-inner wrap">
+
+    <nav class="nav">
+      <span class="wordmark" aria-label="Divisia">divis<span class="ia">ia<span class="spark"><svg width="17" height="17" viewBox="0 0 84 96" aria-hidden="true" style="top:-.62em;left:.02em"><defs><linearGradient id="s1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0B08A"/><stop offset=".55" stop-color="#D97757"/><stop offset="1" stop-color="#C05F3E"/></linearGradient></defs><path fill="url(#s1)" d="M36 4 C40 26 46 32 68 36 C46 40 40 46 36 68 C32 46 26 40 4 36 C26 32 32 26 36 4 Z"/><path fill="url(#s1)" d="M66 62 C68 73 71 76 82 78 C71 80 68 83 66 94 C64 83 61 80 50 78 C61 76 64 73 66 62 Z"/></svg></span></span></span>
+      <div class="nav-links">
+        <a href="#drill">Operaciones</a>
+        <a href="#agente">El agente</a>
+        <a href="#radar">Radar</a>
+        <a class="nav-cta" href="#agente">Probar el agente</a>
+      </div>
+    </nav>
+
+    <div class="hero-core">
+      <span class="eyebrow"><span class="dot"></span>Inteligencia cambiaria · Argentina</span>
+      <h1>La actualidad del régimen cambiario argentino y sus modificaciones, <em>al instante</em></h1>
+      <p class="hero-sub">Preguntá lo que necesites. Divisia lee el Texto Ordenado "Exterior y Cambios" del BCRA, cita el punto exacto y traza el recorrido de tu operación —riesgos y oportunidades incluidos.</p>
+
+      <div class="agent" id="agente">
+        <div class="agent-bar">
+          <span class="agent-mark" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0A1B33"/><defs><linearGradient id="am" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0B08A"/><stop offset=".55" stop-color="#D97757"/><stop offset="1" stop-color="#C05F3E"/></linearGradient></defs><text x="11" y="46" font-family="Figtree,sans-serif" font-weight="600" font-size="34" letter-spacing="-.8" fill="url(#am)">ia</text><path fill="url(#am)" transform="translate(40,8) scale(.2)" d="M36 4 C40 26 46 32 68 36 C46 40 40 46 36 68 C32 46 26 40 4 36 C26 32 32 26 36 4 Z"/></svg>
+          </span>
+          <input class="agent-input" type="text" placeholder="¿Cuántos días tengo para liquidar una exportación de autopartes?" aria-label="Preguntale al agente">
+          <button class="agent-send" type="button">Preguntar
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="hchat" id="heroChat" hidden>
+          <div class="hchat-body" id="hchatBody" aria-live="polite"></div>
+        </div>
+        <div class="chips">
+          <button class="chip-q" type="button">¿Puedo girar dividendos al exterior hoy?</button>
+          <button class="chip-q" type="button">Plazo para pagar una importación de bienes</button>
+          <button class="chip-q" type="button">¿Qué es el registro de ingreso aduanero?</button>
+          <button class="chip-q" type="button">Acceso al MULC para pagar regalías</button>
+          <button class="chip-q" type="button">¿Qué es un Vehículo de Proyecto Único?</button>
+          <button class="chip-q" type="button">¿Cuáles son los beneficios cambiarios del RIGI?</button>
+          <button class="chip-q" type="button">Consecuencias de pagar importaciones con CCL</button>
+        </div>
+        <p class="agent-hint">Cada respuesta cita el punto del T.O. — verificable contra la fuente</p>
+      </div>
+    </div>
+
+    <!-- instrumento: estado del régimen -->
+    <div class="instrument" role="group" aria-label="Estado del régimen cambiario">
+      <div class="metrics-row">
+      <div class="metric">
+        <div class="k">Dólar oficial</div>
+        <div class="v">$1.472</div>
+        <div class="d up">▲ 0,3% hoy</div>
+      </div>
+      <div class="metric">
+        <div class="k">MEP</div>
+        <div class="v">$1.509</div>
+        <div class="d up">▲ 0,5%</div>
+      </div>
+      <div class="metric">
+        <div class="k">CCL</div>
+        <div class="v">$1.526</div>
+        <div class="d down">▼ 0,2%</div>
+      </div>
+      <div class="metric">
+        <div class="k">Brecha</div>
+        <div class="v">3,7%</div>
+        <div class="d">oficial vs. CCL</div>
+      </div>
+      <div class="metric">
+        <div class="k">Reservas · M US$</div>
+        <div class="v">41.230</div>
+        <div class="d up">▲ 210 hoy</div>
+      </div>
+      <div class="metric comm">
+        <div class="k"><span class="live" aria-hidden="true"></span>Última Com. "A"</div>
+        <div class="v">A 8464</div>
+        <div class="d" style="color:#8299b8">06/08/26 · incorporada</div>
+      </div>
+      </div>
+    </div>
+
+    <div class="hero-pad"></div>
+  </div>
+</header>
+
+<!-- ======================================================= DRILL-DOWN -->
+<section id="drill">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">Drill-down por operación</span>
+      <h2 class="title">De un flujo general al punto exacto que lo gobierna</h2>
+      <p>Cada operación de tesorería tiene su recorrido normativo. Elegí el flujo y bajá hasta el punto del Texto Ordenado que lo encuadra, con sus plazos, requisitos y excepciones.</p>
+    </div>
+
+    <div class="bento">
+
+      <a class="card" href="#agente">
+        <span class="arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+        <span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5-9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span>
+        <div class="flux">Pagos de importación</div>
+        <h3>Importaciones de bienes</h3>
+        <p>Acceso al MULC según el registro de ingreso aduanero: si ya está nacionalizado, anticipado o pendiente de nacionalizar. Régimen de transición del stock previo al 13/12/23.</p>
+        <div class="refs">
+          <span class="cite">10.2.1</span>
+          <span class="cite">Sección 11</span>
+          <span class="cite">SEPAIMPO</span>
+        </div>
+      </a>
+
+      <a class="card" href="#agente">
+        <span class="arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+        <span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M13 4l8 8-8 8"/></svg></span>
+        <div class="flux">Cobros de exportación</div>
+        <h3>Exportaciones de bienes</h3>
+        <p>Obligación de liquidar y la tabla de plazos por posición arancelaria (30 / 60 / 120 / 180 / 365 días). Ampliaciones, aplicación de cobros a deuda y excepciones.</p>
+        <div class="refs">
+          <span class="cite">7.1.1</span>
+          <span class="cite">2.6</span>
+          <span class="cite">SECOEXPO</span>
+        </div>
+      </a>
+
+      <a class="card" href="#agente">
+        <span class="arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span>
+        <span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.5 2.5 1.7c0 2.3-5 1.2-5 3.5 0 1.2 1.1 1.8 2.5 1.8s2.5-.6 2.5-1.6"/></svg></span>
+        <div class="flux">Egresos · utilidades</div>
+        <h3>Dividendos al exterior</h3>
+        <p>La página más densa del régimen: las siete vías de encuadre para girar utilidades a accionistas no residentes, con el Relevamiento de activos y pasivos externos como requisito de acceso.</p>
+        <div class="refs">
+          <span class="cite">3.4</span>
+          <span class="cite">A 6401</span>
+          <span class="cite">BOPREAL</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= MUESTRA DEL AGENTE -->
+<section id="respuesta" style="background:var(--surface);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">Cómo responde</span>
+      <h2 class="title">Una respuesta que se puede auditar</h2>
+      <p>Divisia no te devuelve un párrafo suelto: te da la lectura operativa, el punto del T.O. que la sustenta y el recorrido de la operación —con el riesgo y la oportunidad marcados en la ruta.</p>
+    </div>
+
+    <div class="answer-wrap">
+      <div class="ans-surface">
+        <div class="ans-caption"><span class="d"></span>Ejemplo · una respuesta completa, tal como la compone el agente</div>
+        <div class="thread" id="specimen"></div>
+      </div>
+
+      <div class="answer-note">
+        <h3>La cita al T.O. es el sistema, no un adorno</h3>
+        <ul>
+          <li><span class="num">1</span><span><b>Cada afirmación es rastreable</b>Todo lo que dice el agente cuelga de un punto del Texto Ordenado —el mismo que auditás vos.</span></li>
+          <li><span class="num">2</span><span><b>Un clic al texto original</b>El chip <span class="cite">3.4</span> abre el verbatim del T.O., sin interpretación de por medio.</span></li>
+          <li><span class="num">3</span><span><b>Una ruta, no una respuesta suelta</b>El paso operativo, el riesgo y la oportunidad quedan separados y etiquetados, no amontonados en un solo bloque.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= RADAR -->
+<section id="radar" class="radar">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">Radar transversal</span>
+      <h2 class="title">Dónde hay exposición y dónde hay margen</h2>
+      <p>El régimen genera zonas de riesgo —plazos, restricciones de acceso— y ventanas de oportunidad —excepciones, regímenes promocionales. Divisia las cruza contra tu operación.</p>
+    </div>
+
+    <div class="radar-grid">
+      <div class="radar-col">
+        <h3><span class="sw" style="background:var(--risk)"></span>Riesgos actuales</h3>
+
+        <div class="r-item risk">
+          <div class="top"><span class="rt">Plazo de liquidación de exportaciones</span><span class="cite">7.1.1</span></div>
+          <p>El plazo corre desde el cumplido de embarque; vencerlo bloquea el acceso al MULC para otros egresos hasta regularizar.</p>
+        </div>
+        <div class="r-item risk">
+          <div class="top"><span class="rt">Regla anti-parking en egresos</span><span class="cite">3.16</span></div>
+          <p>Operar CCL/MEP dentro de la ventana inhabilita el acceso al mercado oficial —el error más caro y silencioso.</p>
+        </div>
+        <div class="r-item risk">
+          <div class="top"><span class="rt">Relevamiento sin presentar</span><span class="cite">A 6401</span></div>
+          <p>Freno transversal: sin la declaración al día, dividendos, deuda e importaciones quedan trabados en la ventanilla.</p>
+        </div>
+      </div>
+
+      <div class="radar-col">
+        <h3><span class="sw" style="background:var(--opp)"></span>Oportunidades actuales</h3>
+
+        <div class="r-item opp">
+          <div class="top"><span class="rt">RIGI para proyecto que califique</span><span class="cite">Sección 14</span></div>
+          <p>El régimen más favorable de todo el T.O.: libre disponibilidad creciente de divisas para el Vehículo de Proyecto Único.</p>
+        </div>
+        <div class="r-item opp">
+          <div class="top"><span class="rt">Economía del conocimiento</span><span class="cite">2.6</span></div>
+          <p>Excepción a la obligación de liquidar para exportadores de servicios encuadrados (Decreto 679/22).</p>
+        </div>
+        <div class="r-item opp">
+          <div class="top"><span class="rt">Certificación producción incremental (Dec. 277/22)</span><span class="cite">3.17</span></div>
+          <p>Habilita egresos —dividendos, deuda, servicios— por el monto certificado, para productores de petróleo y gas con producción incremental de hidrocarburos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= CLOSER -->
+<section class="closer">
+  <div class="wrap inner">
+    <h2>Dejá de leer Comunicaciones. Preguntá.</h2>
+    <p>Divisia convierte quince secciones del Texto Ordenado y cada Comunicación "A" nueva en respuestas operativas que citan la fuente. Pensado para tesorería, no para el público minorista.</p>
+    <a class="btn" href="#agente">Probar el agente
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</section>
+
+<div id="citeModal" class="cmodal" hidden>
+  <div class="cmodal-back"></div>
+  <div class="cmodal-card" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+    <div class="cmodal-head">
+      <div class="cmodal-id"><span class="cmodal-kind" id="cmKind"></span><span class="cmodal-num" id="cmTitle"></span></div>
+      <button class="cmodal-x" id="cmClose" type="button" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="cmodal-body" id="cmBody"></div>
+    <div class="cmodal-foot" id="cmFoot"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span class="wordmark">divis<span class="ia">ia</span></span>
+    <span class="disc">Síntesis operativa sobre normativa cambiaria argentina. No constituye asesoramiento legal ni financiero formal. Fuente: T.O. "Exterior y Cambios" del BCRA. Datos de mercado del panel a modo de muestra.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Badge "ia" del agente (Figtree + degradé de marca)
+  var WHO='<div class="who"><span class="badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 64 64"><defs><linearGradient id="wa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0B08A"/><stop offset=".55" stop-color="#D97757"/><stop offset="1" stop-color="#C05F3E"/></linearGradient></defs><text x="9" y="47" font-family="Figtree,sans-serif" font-weight="600" font-size="36" fill="url(#wa)">ia</text></svg></span><span class="name">divis<span class="ia">ia</span></span></div>';
+
+  // Gate: hasta acá el razonamiento pre-computado; lo abierto necesita el motor de IA.
+  var GATE='<div class="gate"><span class="lk" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></span><div class="gtxt"><b>Razonamiento en vivo</b><p>Hasta acá, análisis pre-computado sobre el Second Brain de Divisia. El razonamiento abierto para tu operación puntual —tus montos, tu vinculación, tu calendario— corre con el motor de IA conectado.</p><button class="gate-cta" type="button" disabled><span class="dot"></span>Conectar motor de IA · próximamente</button></div></div>';
+
+  var LBL={step:'Paso',risk:'Riesgo',opp:'Oportunidad'};
+
+  // Cada respuesta está razonada contra las páginas del wiki y cita el punto exacto del T.O.
+  var A={
+    divid:{
+      pill:'Girar dividendos',
+      q:'¿Puedo girar dividendos al exterior hoy?',
+      lead:'Sí, pero la operación tiene que encuadrar en una de las <strong>siete vías</strong> del punto <span class="cite">3.4.4</span>, y antes cumplir las tres condiciones que aplican siempre: balance cerrado y auditado <span class="cite">3.4.1</span>, no girar más de lo que la asamblea resolvió distribuir <span class="cite">3.4.2</span>, y tener al día el Relevamiento de activos y pasivos externos <span class="cite">A 6401</span>. La vía genérica hacia adelante es <span class="cite">3.4.4.1</span>: utilidades de ejercicios iniciados desde el 01/01/25.',
+      route:[
+        {t:'step',h:'Balance auditado + asamblea que resolvió la distribución + encuadre en una vía de <span class="cite">3.4.4</span> (para el común de las multinacionales, la 3.4.4.1).'},
+        {t:'risk',h:'Sin el Relevamiento <span class="cite">A 6401</span> presentado, el banco frena el acceso al MULC antes de mirar nada más. Y el filtro anti-parking <span class="cite">3.16</span> traba el giro si la compañía o su grupo operó CCL/MEP en los 90 días previos.'},
+        {t:'opp',h:'Aportes de IED capitalizados desde el 17/01/20 abren un cupo de dividendo del 30% <span class="cite">3.4.4.4</span>. El stock atrasado sujeto a conformidad previa es canalizable vía <span class="cite">BOPREAL</span> (4.6.1).'}
+      ],
+      cites:['3.4.1','3.4.4','A 6401','3.16'],
+      steps:['Interpretando la consulta…','Ubicando el punto 3.4 · dividendos','Chequeando condiciones generales 3.4.1–3.4.3','Verificando el Relevamiento A 6401','Trazando la ruta operativa']
+    },
+    impo:{
+      pill:'Plazo de importación',
+      q:'¿Cuál es el plazo para pagar una importación de bienes?',
+      lead:'Si el <strong>registro de ingreso aduanero</strong> ya está cumplido, el pago se rige por <span class="cite">10.3</span> y no hay espera adicional: para importaciones registradas <strong>desde el 13/12/23</strong>, el acceso al MULC procede desde la fecha misma del registro. Lo que manda es el <strong>vencimiento pactado</strong> con el proveedor —no se puede pagar antes, salvo encuadre puntual.',
+      route:[
+        {t:'step',h:'Reunir la documentación de <span class="cite">10.3.2</span>: constancia de registro aduanero, factura, documento de transporte, encuadre como deuda comercial si está financiado, Relevamiento si corresponde, y pago no anterior al vencimiento pactado.'},
+        {t:'risk',h:'Pagar antes del vencimiento pactado, o cualquier caso que no encuadre en <span class="cite">10.3</span>, requiere conformidad previa del BCRA. El stock de deuda anterior al 13/12/23 va por el régimen de transición (BOPREAL/MiPyME).'},
+        {t:'opp',h:'Para registros desde el 13/12/23 desapareció la espera escalonada del régimen viejo: acceso desde la fecha del registro <span class="cite">10.3</span>. Los anticipos y pagos a la vista sin nacionalizar tienen su propio circuito.'}
+      ],
+      cites:['10.2','10.3.2','SEPAIMPO'],
+      steps:['Interpretando la consulta…','Ubicando la Sección 10 · importaciones','Leyendo requisitos de acceso 10.3.2','Verificando el corte 13/12/23','Trazando la ruta operativa']
+    },
+    regaduana:{
+      pill:'Registro aduanero',
+      q:'¿Qué es el registro de ingreso aduanero?',
+      lead:'Es el hecho de que el importador <strong>oficializó el despacho de importación para su despacho a plaza</strong> <span class="cite">10.2.1</span> —también cuenta el ingreso por Solicitud Particular, Courier o zona franca con transferencia aduanera de dominio. Es la llave que habilita el acceso al MULC para pagar la importación bajo <span class="cite">10.3</span>. El T.O. nunca nombra un "sistema": habla de este hecho aduanero.',
+      route:[
+        {t:'step',h:'Oficializar el despacho a plaza → se configura el registro aduanero → habilita el pago por <span class="cite">10.3</span>, con seguimiento en SEPAIMPO (Sección 11).'},
+        {t:'risk',h:'NO generan registro válido las importaciones suspensivas de depósito ni las temporarias sin giro de divisas <span class="cite">10.2.1</span> —no habilitan el pago por esta vía.'},
+        {t:'opp',h:'El sistema de licencias previas que lo gateaba (SIMI→SIRA→SEDI) quedó <strong>derogado en feb-2025</strong> (RG 5651/2025): desapareció ese cuello de botella. Ojo terminología: el organismo pasó de AFIP a <strong>ARCA</strong> (Dec. 953/2024).'}
+      ],
+      cites:['10.2.1','Sección 11','RG 5651/25'],
+      steps:['Interpretando la consulta…','Ubicando el punto 10.2.1','Contrastando con el sistema SIMI/SIRA (derogado)','Trazando la ruta operativa']
+    },
+    regalias:{
+      pill:'Regalías a la matriz',
+      q:'¿Cómo accedo al MULC para pagar regalías a mi casa matriz?',
+      lead:'Regalías y management fees a una <strong>vinculada</strong> del exterior no se pagan de inmediato: hay espera obligatoria. Para servicios prestados <strong>desde el 14/04/25</strong>, el acceso procede a los <strong>90 días corridos</strong> de la prestación <span class="cite">13.2.7</span>; si la prestación fue anterior, son 180 días. Hace falta documentación que pruebe el servicio <span class="cite">13.1</span> y el Relevamiento declarado si corresponde.',
+      route:[
+        {t:'step',h:'Documentar el servicio <span class="cite">13.1</span> + contar los 90 días desde la prestación <span class="cite">13.2.7</span> + Relevamiento al día. La vinculación se evalúa en origen: no se "limpia" cambiando de acreedor.'},
+        {t:'risk',h:'Ser vinculada obliga a la espera (90/180 días): no asumir pago inmediato. El stock de servicios prestados hasta el 12/12/23 e impago va, por defecto, por conformidad previa del BCRA <span class="cite">13.4</span>.'},
+        {t:'opp',h:'La baja de 180 a 90 días desde el 14/04/25 es una flexibilización real —mejora directo el capital de trabajo de cualquier subsidiaria que paga regalías o management fees recurrentes a su matriz.'}
+      ],
+      cites:['13.2.7','13.1'],
+      steps:['Interpretando la consulta…','Ubicando la Sección 13 · servicios','Evaluando plazo a contraparte vinculada 13.2.7','Verificando fecha de prestación','Trazando la ruta operativa']
+    },
+    expo:{
+      pill:'Liquidar exportación',
+      q:'¿Cuántos días tengo para liquidar una exportación de autopartes?',
+      lead:'Autopartes (capítulo NCM 87, ej. 8708) no está en las canastas especiales de 30, 60 o 365 días, así que cae en la <strong>categoría residual: 180 días corridos</strong> desde el cumplido de embarque <span class="cite">7.1.1</span> —salvo que la contraparte sea <strong>vinculada</strong>, en cuyo caso baja a <strong>60 días</strong>. Encima corre siempre el piso de 20 días hábiles desde el cobro efectivo.',
+      route:[
+        {t:'step',h:'Contar desde el cumplido de embarque de la Aduana <span class="cite">7.1.1</span>: 180 días si la contraparte no es vinculada, 60 si lo es. Nominar entidad para SECOEXPO (Sección 8) —la obligación se cumple cuando la entidad certifica la liquidación.'},
+        {t:'risk',h:'Vender a una vinculada del exterior encarece el plazo (60 vs 180 días) y cierra la figura de "incumplido en gestión de cobro" <span class="cite">7.6</span> si el importador no paga.'},
+        {t:'opp',h:'El piso de 20 días hábiles desde el cobro es el reloj que de verdad importa una vez que entró la plata; el plazo largo es solo el margen para que el cliente pague.'}
+      ],
+      cites:['7.1.1','SECOEXPO'],
+      steps:['Interpretando la consulta…','Ubicando la Sección 7 · exportaciones','Clasificando la posición NCM 8708','Buscando el plazo aplicable 7.1.1','Trazando la ruta operativa']
+    },
+    vpu:{
+      pill:'¿Qué es un VPU?',
+      q:'¿Qué es un Vehículo de Proyecto Único?',
+      lead:'Es la figura a través de la cual una gran inversión adhiere al <strong>RIGI</strong> (Título VII de la Ley 27.742, Decreto 749/24) y por la que se canaliza todo el proyecto. Una vez adherido, el VPU accede a un paquete de beneficios cambiarios propio —la <strong>Sección 14</strong> del T.O.— que aplica <em>cuando es más favorable</em> que las reglas generales: no las reemplaza, las mejora. No es exclusivo de hidrocarburos: cualquier proyecto grande que califique puede adherir, y el VPU puede ser una sociedad, una "sucursal dedicada" o una unión transitoria que actúe como tal.',
+      route:[
+        {t:'step',h:'Adherir al RIGI ante la Autoridad de Aplicación → el VPU queda alcanzado por la Sección 14 y por la <strong>estabilidad cambiaria congelada a la fecha de adhesión</strong> <span class="cite">14.6</span> (arts. 201 y 205 de la Ley 27.742).'},
+        {t:'risk',h:'Si el VPU usa el beneficio de exención de exportaciones <span class="cite">14.1</span>, queda atado al control de coherencia de <span class="cite">14.4</span>: no puede girar egresos como si hubiera liquidado el 100% si en los hechos liquidó menos.'},
+        {t:'opp',h:'Convierte varias de las fricciones más caras del régimen general (conformidad previa, plazos de repatriación y de liquidación) en beneficios automáticos —es, con diferencia, el régimen más favorable de todo el T.O. para quien califica.'}
+      ],
+      cites:['Sección 14','Ley 27.742','14.6'],
+      steps:['Interpretando la consulta…','Ubicando la Sección 14 · RIGI','Identificando la figura del VPU','Verificando la estabilidad cambiaria 14.6','Trazando la ruta operativa']
+    },
+    rigiben:{
+      pill:'Beneficios del RIGI',
+      q:'¿Cuáles son los beneficios cambiarios del RIGI?',
+      lead:'Para el VPU adherido, la Sección 14 concentra tres bloques. <strong>Uno</strong>: exención creciente de liquidar exportaciones <span class="cite">14.1</span> —de 0% a 100% según los años desde la puesta en marcha para bienes, y 100% desde el día uno para servicios. <strong>Dos</strong>: acceso a egresos sin conformidad previa <span class="cite">14.2</span> —deuda e importaciones incluso antes del vencimiento (14.2.1), dividendos por la proporción de IED liquidada (14.2.2) y repatriación de IED sin plazo mínimo de permanencia (14.2.3). <strong>Tres</strong>: aplicar cobros de exportación directo a deuda o repatriación <span class="cite">14.3</span>.',
+      route:[
+        {t:'step',h:'Adherir y declarar ante la Autoridad de Aplicación qué beneficios se usan (ej. la exención de exportaciones del art. 198). Financiar bienes de capital vía proveedor o vinculada del exterior computa como "liquidada" <span class="cite">14.5.3</span>.'},
+        {t:'risk',h:'Los beneficios <strong>no son acumulables</strong> con otros incentivos cambiarios (Decreto 277/22, economía del conocimiento) para la misma operación <span class="cite">14.5.1</span>, y la exención 14.1 arrastra el control de coherencia de 14.4.'},
+        {t:'opp',h:'Repatriar IED sin plazo mínimo <span class="cite">14.2.3</span> y pagar deuda vinculada sin conformidad previa <span class="cite">14.2.1</span> resuelven, de un plumazo, dos de las fricciones más caras del régimen general (180 días / 2 años de permanencia; conformidad por deuda intercompany).'}
+      ],
+      cites:['14.1','14.2','14.5.3','14.6'],
+      steps:['Interpretando la consulta…','Ubicando la Sección 14 · RIGI','Enumerando los beneficios 14.1–14.3','Chequeando la no-acumulabilidad 14.5.1','Trazando la ruta operativa']
+    },
+    cclimpo:{
+      pill:'Pagué impo con CCL',
+      q:'¿Qué consecuencias tiene haber pagado importaciones con contado con liquidación?',
+      lead:'El T.O. no lo prohíbe, pero lo hace <strong>incompatible con el mercado oficial</strong>. Para acceder al MULC, el punto <span class="cite">3.16.3</span> exige declarar que ni la empresa ni su grupo económico operaron dólar financiero (vender títulos con liquidación en moneda extranjera, canjear o transferir títulos al exterior, etc.) en los <strong>90 días corridos previos</strong>, y comprometerse a no hacerlo en los <strong>90 siguientes</strong>. Haber pagado una importación por CCL cae dentro de esas operaciones: deja a la empresa 90 días afuera del acceso al mercado oficial para ese egreso.',
+      route:[
+        {t:'step',h:'La operación de CCL abre una ventana de 90 días corridos —hacia atrás y hacia adelante— sin acceso al MULC para el concepto en cuestión <span class="cite">3.16.3</span>. La declaración jurada alcanza al control y a todo el grupo económico: <strong>la restricción se extiende al grupo</strong>, no solo a la entidad que paga.'},
+        {t:'risk',h:'Pagar importaciones por CCL <strong>no</strong> encuadra en la excepción de <span class="cite">3.16.3.6</span>. Un CCL hecho por el equipo de finanzas puede trabar, sin que tesorería lo sepa, un pago de dividendos o de deuda planeado para esa misma ventana de 90 días.'},
+        {t:'opp',h:'El CCL sí está permitido sin gatillar el bloqueo cuando el 100% del producido se destina, dentro de 10 días, a pagar deuda financiera nueva o repatriar IED <span class="cite">3.16.3.6</span> —pero pagar una importación común no es uno de esos destinos habilitados.'}
+      ],
+      cites:['3.16.3','3.16.3.6','MULC'],
+      steps:['Interpretando la consulta…','Ubicando el punto 3.16 · requisitos de egresos','Evaluando la regla anti-parking 3.16.3','Chequeando las excepciones 3.16.3.6','Trazando la ruta operativa']
+    }
+  };
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var input=document.querySelector('.agent-input');
+  var heroChat=document.getElementById('heroChat');
+  var body=document.getElementById('hchatBody');
+
+  function routeHTML(r){return '<div class="route-row"><span class="tag '+r.t+'">'+LBL[r.t]+'</span><span>'+r.h+'</span></div>';}
+  function agentBubble(a){
+    return '<div class="bubble-a">'+
+      '<p class="a-lead">'+a.lead+'</p>'+
+      '<div class="route">'+a.route.map(routeHTML).join('')+'</div>'+
+      (a.cites?'<div class="ans-cites">'+a.cites.map(function(c){return '<span class="cite">'+c+'</span>';}).join('')+'</div>':'')+
+      GATE+'</div>';
+  }
+  function gateBubble(){
+    return '<div class="bubble-a">'+
+      '<p class="a-lead" style="color:var(--ink-soft)">Esa consulta no está en el set de muestra pre-computado. El razonamiento abierto sobre cualquier pregunta corre con el motor de IA conectado —es el próximo paso de Divisia.</p>'+
+      GATE+'</div>';
+  }
+  function scrollTopTo(node){ if(node) body.scrollTop=Math.max(0,node.offsetTop-12); }
+  function userNode(t){var d=document.createElement('div');d.className='msg-u';d.textContent=t;return d;}
+
+  // Mapear texto libre → una de las consultas de muestra
+  function match(q){
+    q=(q||'').toLowerCase();
+    if(/dividend|utilidad/.test(q))return'divid';
+    if(/contado con liquidaci|\bccl\b|d[oó]lar cable/.test(q))return'cclimpo';
+    if(/veh[ií]culo|\bvpu\b|proyecto [uú]nico/.test(q))return'vpu';
+    if(/beneficio.*rigi|rigi.*beneficio|beneficio cambiari|\brigi\b/.test(q))return'rigiben';
+    if(/importaci|impo/.test(q))return'impo';
+    if(/registro|aduaner|despacho/.test(q))return'regaduana';
+    if(/regal|management|matriz/.test(q))return'regalias';
+    if(/export|autoparte|liquidar|embarque/.test(q))return'expo';
+    if(/mulc/.test(q))return'regalias';
+    return null;
+  }
+
+  // Revelado escalonado: el agente "escribe" bloque por bloque
+  function reveal(node){
+    var blocks=node.querySelectorAll('.a-lead,.route-row,.ans-cites,.gate');
+    if(reduce){return;}
+    Array.prototype.forEach.call(blocks,function(b){b.classList.add('rv');});
+    var i=0;(function step(){
+      if(i<blocks.length){blocks[i].classList.add('rv-in');i++;setTimeout(step,255);}
+    })();
+  }
+
+  // Fase de "razonamiento": spinner + pasos que van cambiando
+  function think(steps,done){
+    var m=document.createElement('div');m.className='msg-a';
+    m.innerHTML='<div class="think"><span class="spinner"></span><span class="think-txt"></span></div>';
+    body.appendChild(m);
+    var txt=m.querySelector('.think-txt');txt.textContent=steps[0];
+    if(reduce){setTimeout(function(){m.remove();done();},260);return;}
+    var i=0,iv=setInterval(function(){i++;if(i<steps.length){txt.textContent=steps[i];}},440);
+    setTimeout(function(){clearInterval(iv);m.remove();done();}, Math.max(1250, steps.length*440+260));
+  }
+
+  function askHero(text){
+    heroChat.hidden=false;
+    var uNode=userNode(text); body.appendChild(uNode);
+    requestAnimationFrame(function(){ scrollTopTo(uNode); });
+    var id=match(text);
+    var steps=id?A[id].steps:['Interpretando la consulta…','Buscando en el Texto Ordenado…','Evaluando el set de muestra…'];
+    think(steps,function(){
+      var node=document.createElement('div');node.className='msg-a';
+      node.innerHTML=id?agentBubble(A[id]):gateBubble();
+      body.appendChild(node);
+      reveal(node);
+      requestAnimationFrame(function(){ scrollTopTo(uNode); });
+    });
+  }
+
+  // Barra del agente
+  var sendBtn=document.querySelector('.agent-send');
+  function fire(){var v=(input.value.trim()||input.getAttribute('placeholder'));input.value='';askHero(v);}
+  if(sendBtn)sendBtn.addEventListener('click',fire);
+  if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();fire();}});
+
+  // Chips de preguntas sugeridas
+  document.querySelectorAll('.chip-q').forEach(function(c){
+    c.addEventListener('click',function(){askHero(c.textContent.trim());});
+  });
+
+  // Ejemplo estático abajo (anatomía de una respuesta, ya revelada)
+  var spec=document.getElementById('specimen');
+  if(spec){
+    spec.appendChild(userNode(A.divid.q));
+    var sn=document.createElement('div');sn.className='msg-a';sn.innerHTML=agentBubble(A.divid);
+    spec.appendChild(sn);
+  }
+})();
+</script>
+
+<script id="corpusData" type="application/json">[["2.6",12,"2.6. Excepción de liquidación de cobros de exportaciones de bienes y servicios para los beneficiarios del “Régimen de fomento para las exportaciones de la economía del conocimiento”."],["2.6.1",12,"2.6.1. Las personas jurídicas inscriptas en el Registro Nacional de Beneficiarios del Régimen de Promoción de la Economía del Conocimiento y que sean beneficiarios de lo dispuesto en el Capítulo II del Decreto 679/22 quedarán exceptuados de la obligación de liquidación de los cobros de exportaciones de bienes y servicios que correspondan a actividades de la economía del conocimiento, en la medida que se cumpla la totalidad de las siguientes condiciones:"],["2.6.1.1",12,"2.6.1.1. hayan ingresado por el mercado de cambios en los plazos establecidos en cada caso;"],["2.6.1.2",12,"2.6.1.2. cuenten con una “Certificación de incremento de exportaciones asociadas a la economía del conocimiento (Decreto 679/22)” en los términos previstos en el punto 2.6.2.;"],["2.6.1.3",12,"2.6.1.3. se den cumplimiento a los restantes requisitos establecidos en los puntos 2.2.2.2. o 7.8.4., según corresponda.\n\nLos montos de las divisas a ser afectadas en el marco de lo dispuesto en el Capítulo II del Decreto 679/22 no pueden resultar alcanzadas por ningún otro tratamiento cambiario diferencial que no sea aquel previsto en dicho capítulo."],["2.6.2",12,"2.6.2. El beneficiario deberá nominar una única entidad financiera local que será la responsable de emitir las “Certificaciones de incremento de exportaciones asociadas a la economía del conocimiento (Decreto 679/22)” y remitirlas a las entidades por las cuales el cliente desee concretar los ingresos de sus cobros de exportaciones de bienes o servicios.\n\nLa entidad nominada podrá emitir estas certificaciones para cada periodo trimestral de referencia posterior a la inscripción del cliente en el registro, cuando se verifiquen la totalidad de los siguientes requisitos:"],["2.6.2.1",13,"2.6.2.1. el monto de las certificaciones obtenidas para el periodo trimestral de referencia, incluyendo la que se solicita emitir, no supera al equivalente en dólares estadounidenses al 30% (treinta por ciento) del incremento de los cobros de exportaciones de bienes y servicios ingresados por el mercado de cambios en el trimestre de referencia respecto a aquellos en igual trimestre del 2021.\n\nLa entidad deberá, antes de la emisión de cada certificación, constatar el valor del monto indicado en la información suministrada por el BCRA.\n\nEn caso de que el trimestre de referencia sea el cuarto de 2022, del monto disponible deberá deducirse la suma de las certificaciones que se hubieran emitido oportunamente por operaciones posteriores al 30/09/22 en el marco de lo dispuesto en el punto 3.18. y/o en el punto 3. de la Comunicación A 7518.\n\nA los efectos del cómputo de los cobros de exportaciones de servicios se tomarán en consideración las operaciones que correspondan a los conceptos detallados en el punto 2.2.2.1.i)."],["2.6.2.2",13,"2.6.2.2. la entidad cuente con una declaración jurada del exportador en la que se deja constancia que:\n\ni) el monto de las certificaciones solicitadas para el periodo trimestral de referencia, incluyendo la que se solicita emitir, corresponde al incremento de los cobros de exportaciones por actividades relacionadas con la economía del conocimiento.\n\nii) se compromete a que los fondos no liquidados en virtud de este mecanismo serán utilizados para el pago en moneda extranjera de las remuneraciones de personal en relación de dependencia, debidamente registrado y afectado a las actividades de la economía del conocimiento, conforme los criterios establecidos en el Decreto 679/22 y la Resolución 234/22 del Ministerio de Economía.\n\niii) a la fecha de emisión no registra incumplimientos en materia de ingreso y liquidación de cobros de exportaciones de bienes o servicios.\n\niv) cumple lo previsto en el punto 3.16.3.1. tomando como referencia el día en que solicita la certificación en reemplazo del día de acceso al mercado de cambios.\n\nv) se compromete a cumplir lo previsto en el punto 3.16.3.2. tomando como referencia el día en que solicita la certificación en reemplazo del día de acceso al mercado de cambios."],["2.6.2.3",13,"2.6.2.3. Los cobros de exportaciones que pretenden enmarcarse en este mecanismo no fueron alcanzados por ningún otro tratamiento cambiario diferencial."],["2.6.3",14,"2.6.3. El BCRA considerará inicialmente como entidad nominada por el exportador a aquella entidad que haya acumulado el mayor monto de liquidaciones por los conceptos de servicios comprendidos entre el 02/01/22 y el 31/05/22.\n\nSi el exportador realizó su primer ingreso de cobros de exportaciones computables a partir de esa última fecha se seleccionará a la entidad por la cual se hizo ese ingreso.\n\nCuando el exportador desee modificar la entidad nominada para la emisión de las certificaciones, la entidad a cargo del seguimiento deberá notificarle la voluntad del exportador a la nueva entidad. En el caso de aceptar, la nueva entidad quedará habilitada para emitir nuevas certificaciones una vez que el cambio de entidad haya quedado registrado en el BCRA y la entidad previa le haya remitido el detalle de las certificaciones emitidas a nombre del exportador hasta ese momento."],["3.4",17,"3.4. Pagos de utilidades y dividendos.\n\nLas entidades podrán dar acceso al mercado de cambios para girar divisas al exterior en concepto de utilidades y dividendos a accionistas no residentes, en la medida que se cumpla la totalidad de las siguientes condiciones:"],["3.4.1",17,"3.4.1. Las utilidades y dividendos correspondan a balances cerrados y auditados."],["3.4.2",17,"3.4.2. El monto total abonado por este concepto a accionistas no residentes, incluido el pago cuyo curso se está solicitando, no supere el monto en moneda local que les corresponda según la distribución determinada por la asamblea de accionistas.\n\nLa entidad deberá contar con una declaración jurada firmada por el representante legal de la empresa residente o un apoderado con facultades suficientes para asumir este compromiso en nombre de la empresa."],["3.4.3",17,"3.4.3. La entidad deberá verificar que el cliente haya dado cumplimiento en caso de corresponder, a la declaración de la última presentación vencida del “Relevamiento de activos y pasivos externos” por las operaciones involucradas."],["3.4.4",18,"3.4.4. El cliente encuadra en algunas de las siguientes situaciones y cumple la totalidad de las condiciones estipuladas en cada caso:\n\nLos casos que no encuadren en lo expuesto precedentemente requerirán la conformidad previa del BCRA para acceder al mercado de cambios. Los clientes podrán suscribir Bonos para la Reconstrucción de una Argentina Libre (BOPREAL) por hasta el equivalente al monto en moneda local de las utilidades y dividendos pendientes de pago a accionistas no residentes según la distribución determinada por la asamblea de accionistas, en la medida que se encuentren sujetos a conformidad previa del BCRA y se cumplan los requisitos previstos en el punto 4.6.1."],["3.4.4.1",18,"3.4.4.1. se trata de utilidades distribuibles obtenidas a partir de ganancias realizadas en estados contables anuales regulares y auditados de ejercicios iniciados a partir del 01/01/25."],["3.4.4.2",18,"3.4.4.2. El cliente realiza una operación de canje y/o arbitraje con fondos depositados en una cuenta local y originados en cobros en moneda extranjera de capital o intereses de los Bonos para la Reconstrucción de una Argentina Libre (BOPREAL)."],["3.4.4.3",18,"3.4.4.3. El cliente es un Vehículo de Proyecto Único (VPU) adherido al Régimen de Incentivo para Grandes Inversiones (RIGI) y las utilidades corresponden a aportes de inversión extranjera directa que encuadran en lo previsto en el punto 14.2.2.\n\nEl cliente deberá presentar la documentación que avale la capitalización definitiva del aporte."],["3.4.4.4",18,"3.4.4.4. Registra aportes de inversión directa liquidados a partir del 17/01/20.\n\ni) El monto total de transferencias por el concepto de utilidades y dividendos cursadas a través del mercado de cambios desde el 17/01/20, incluido el pago cuyo curso se está solicitando, no supere el 30% (treinta por ciento) del valor de los nuevos aportes de inversión extranjera directa en empresas residentes ingresados y liquidados a través del mercado de cambios a partir de la mencionada fecha.\n\nA tal efecto, la entidad deberá contar con una certificación emitida por la entidad que dio curso a la liquidación respecto a que no ha emitido certificaciones a los efectos previstos en este punto por un monto superior al 30% (treinta por ciento) del monto liquidado.\n\nSi el cliente es beneficiario directo del Decreto 277/22, el valor de los beneficios del decreto utilizados por el cliente, en forma directa o indirecta, deberán ser deducidos del monto indicado en el primer párrafo.\n\nPor ello, la entidad interviniente deberá contar con una certificación de la entidad encargada de la emisión de las “certificaciones por los regímenes de acceso a divisas para la producción incremental de petróleo y/o gas natural (Decreto 277/22)” en el marco de lo dispuesto en el punto 3.17., en la que conste el monto de los beneficios utilizados en forma directa o indirecta por el cliente.\n\nii) El acceso se produce en un plazo no menor a los 30 (treinta) días corridos desde la liquidación del último aporte que se computa a efectos del requisito previsto en el punto 3.4.4.4.i).\n\niii) El cliente deberá presentar la documentación que avale la capitalización definitiva del aporte. En caso de no disponerla, deberá presentar constancia del inicio del trámite de inscripción ante el Registro Público de Comercio de la decisión de capitalización definitiva de los aportes de capital computados de acuerdo con los requisitos legales correspondientes y comprometerse a presentar la documentación de la capitalización definitiva del aporte dentro de los 365 (trescientos sesenta y cinco) días corridos desde el inicio del trámite."],["3.4.4.5",19,"3.4.4.5. Utilidades generadas en proyectos enmarcados en el “PLAN GAS”.\n\ni) Las utilidades generadas por los aportes de inversión extranjera directa ingresados y liquidados por el mercado de cambios a partir del 16/11/20, destinados a la financiación de proyectos enmarcados en el “Plan de promoción de la producción del gas natural argentino – Esquema de oferta y demanda 2020-2024” establecido en el artículo 2° del Decreto 892/20.\n\nSi el cliente es beneficiario directo del Decreto 277/22, el valor de los beneficios del decreto utilizados por el cliente, en forma directa o indirecta, deberán ser deducidos del monto que se habilita en el párrafo precedente.\n\nPor ello la entidad interviniente deberá contar con una certificación de la entidad encargada de la emisión de las “certificaciones por los regímenes de acceso a divisas para la producción incremental de petróleo y/o gas natural (Decreto 277/22)” en el marco de lo dispuesto en el punto 3.17., en la que conste el monto de los beneficios utilizados en forma directa o indirecta por el cliente.\n\nii) El acceso al mercado de cambios se produce no antes de los 2 (dos) años corridos contados desde la fecha de la liquidación en el mercado de cambios del aporte que permite el encuadre en el presente punto.\n\niii) El cliente deberá presentar la documentación que avale la capitalización definitiva del aporte."],["3.4.4.6",19,"3.4.4.6. El cliente cuenta con una “Certificación por los regímenes de acceso a divisas para la producción incremental de petróleo y/o gas natural (Decreto 277/22)”, emitida en el marco de lo dispuesto en el punto 3.17., por el equivalente al valor de utilidades y dividendos que se abona."],["3.4.4.7",19,"3.4.4.7. El cliente cuenta con una “Certificación de aumento de exportaciones de bienes” para los años 2021 a 2023 emitida en el marco del punto 3.18., por el equivalente al valor de utilidades y dividendos que se abona."],["3.16",42,"3.16. Requisitos complementarios para los egresos por el mercado de cambios."],["3.16.1",42,"3.16.1. Clientes incluidos en base de facturas o documentos apócrifos de la ARCA.\n\nLa entidad deberá contar con la conformidad previa del BCRA en el caso de que el cliente sea una persona humana o jurídica incluida por la Agencia de Recaudación y Control Aduanero (ARCA) en la base de facturas o documentos equivalentes calificados como apócrifos.\n\nEl listado de personas humanas o jurídicas incluidas en dicha base por la ARCA se encuentra disponible en la siguiente dirección de Internet: https://servicioscf.afip.gob.ar/Facturacion/facturasApocrifas/default.aspx.\n\nEste requisito no resultará aplicable para el acceso al mercado para las cancelaciones de financiaciones en moneda extranjera otorgadas por entidades financieras locales, incluyendo los pagos por los consumos en moneda extranjera efectuados mediante tarjetas de crédito o de compra."],["3.16.2",43,"3.16.2. Declaración jurada del cliente respecto a sus tenencias de activos externos líquidos y/o certificados de depósitos argentinos representativos de acciones extranjeras.\n\nLa entidad deberá contar con la conformidad previa del BCRA excepto que cuente al momento de acceso al mercado de cambios con una declaración jurada del cliente en la que deje constancia de que:"],["3.16.2.1",43,"3.16.2.1. La totalidad de sus tenencias de moneda extranjera en el país se encuentran depositadas en cuentas en entidades financieras y que no poseía, al inicio del día en que solicita el acceso al mercado, certificados de depósitos argentinos representativos de acciones extranjeras (CEDEARs) y/o activos externos líquidos disponibles que conjuntamente tengan un valor superior al equivalente de USD 100.000 (dólares estadounidenses cien mil).\n\nSerán considerados activos externos líquidos, entre otros: las tenencias de billetes y monedas en moneda extranjera, disponibilidades en oro amonedado o en barras de buena entrega, depósitos a la vista en entidades financieras del exterior y otras inversiones que permitan obtener disponibilidad inmediata de moneda extranjera (por ejemplo, inversiones en títulos públicos externos con custodia en el país o en el exterior, fondos en cuentas de inversión en administradores de inversiones radicados en el exterior, criptoactivos, fondos en cuentas de proveedores de servicios de pago, etc.).\n\nNo deben considerarse activos externos líquidos disponibles a aquellos fondos depositados en el exterior que no pudiesen ser utilizados por el cliente por tratarse de fondos de reserva o de garantía constituidos en virtud de las exigencias previstas en contratos de endeudamiento con el exterior, prefinanciaciones de exportaciones comprendidas en el punto"],["3.16.2.2",44,"3.16.2.2. Se compromete a liquidar en el mercado de cambios, dentro de los 5 (cinco) días hábiles de su puesta a disposición, aquellos fondos que reciba en el exterior originados en el cobro de préstamos otorgados a terceros, el cobro de un depósito a plazo o de la venta de cualquier tipo de activo, cuando el activo hubiera sido adquirido, el depósito constituido o el préstamo otorgado con posterioridad al 28/05/20.\n\nEste requisito no resultará a aplicación para aquellas operaciones de egresos que correspondan a:\n\ni) operaciones de clientes realizadas en el marco de los puntos 3.8., 3.9., 3.13., 3.14.1. y 3.14.2.;\n\nii) operaciones propias de una entidad en carácter de cliente;\n\niii) cancelaciones de financiaciones en moneda extranjera otorgadas por entidades financieras locales por los consumos en moneda extranjera efectuados mediante tarjetas de crédito o de compra; o\n\niv) pagos al exterior de las empresas no financieras emisoras de tarjetas por el uso de tarjetas de crédito, de compra, de débito o prepagas emitidas en el país."],["3.16.3",45,"3.16.3. Declaración jurada de clientes que no sean personas humanas residentes respecto a operaciones con títulos valores y otros activos.\n\nEn el caso de que el cliente no sea una persona humana residente, la entidad deberá contar con la conformidad previa del BCRA excepto que cuente con una declaración jurada del cliente en la que deje constancia de que:"],["3.16.3.1",45,"3.16.3.1. en el día en que solicita el acceso al mercado y en los 90 (noventa) días corridos anteriores, de manera directa o indirecta o por cuenta y orden de terceros:\n\ni) no ha concertado ventas en el país de títulos valores con liquidación en moneda extranjera;\n\nii) no ha realizado canjes de títulos valores emitidos por residentes por activos externos;\n\niii) no ha realizado transferencias de títulos valores a entidades depositarias del exterior;\n\niv) no ha adquirido en el país títulos valores emitidos por no residentes con liquidación en pesos;\n\nv) no ha adquirido certificados de depósitos argentinos representativos de acciones extranjeras;\n\nvi) no ha adquirido títulos valores representativos de deuda privada emitida en jurisdicción extranjera;\n\nvii) no ha entregado fondos en moneda local ni otros activos locales (excepto fondos en moneda extranjera depositados en entidades financieras locales) a cualquier persona humana o jurídica, residente o no residente, vinculada o no, recibiendo como contraprestación previa o posterior, de manera directa o indirecta, por sí misma o a través de una entidad vinculada, controlada o controlante, activos externos, criptoactivos o títulos valores depositados en el exterior."],["3.16.3.2",45,"3.16.3.2. se compromete a que desde el momento en que requiere el acceso al mercado de cambios y por los 90 (noventa) días corridos subsiguientes, de manera directa o indirecta o por cuenta y orden de terceros:\n\ni) no concertará ventas en el país de títulos valores con liquidación en moneda extranjera;\n\nii) no realizará canjes de títulos valores emitidos por residentes por activos externos;\n\niii) no realizará transferencias de títulos valores a entidades depositarias del exterior;\n\niv) no adquirirá en el país títulos valores emitidos por no residentes con liquidación en pesos;\n\nv) no adquirirá certificados de depósitos argentinos representativos de acciones extranjeras;\n\nvi) no adquirirá títulos valores representativos de deuda privada emitida en jurisdicción extranjera;\n\nvii) no entregará fondos en moneda local ni otros activos locales (excepto fondos en moneda extranjera depositados en entidades financieras locales) a cualquier persona humana o jurídica, residente o no residente, vinculada o no, para recibir como contraprestación previa o posterior, de manera directa o indirecta, por sí misma o a través de una entidad vinculada, controlada o controlante, activos externos, criptoactivos o títulos valores depositados en el exterior.\n\nEn caso de que el cliente sea una persona jurídica, para que la operación no quede comprendida por el requisito de conformidad previa, la entidad deberá contar adicionalmente con una declaración jurada en la que conste:"],["3.16.3.3",46,"3.16.3.3. el detalle de las personas humanas o jurídicas que ejercen una relación de control directo sobre el cliente y de otras personas jurídicas con las que integra un mismo grupo económico.\n\nA los efectos de determinar la existencia de una relación de control directo deberán considerarse los tipos de relaciones descriptos en el punto 1.2.2.1. de las normas de “Grandes exposiciones al riesgo de crédito”.\n\nDeben ser considerados como integrantes de un mismo grupo económico las empresas que compartan una relación de control del tipo definido en los puntos 1.2.1.1. y 1.2.2.1. de las normas de “Grandes exposiciones al riesgo de crédito”."],["3.16.3.4",46,"3.16.3.4. que en el día en que solicita el acceso al mercado y en los 90 (noventa) días corridos anteriores no ha entregado en el país fondos en moneda local ni otros activos locales líquidos -excepto fondos en moneda extranjera depositados en entidades financieras locales-, a ninguna persona humana o jurídica que ejerza una relación de control directo sobre ella, o a otras empresas con las que integre un mismo grupo económico, salvo aquellos directamente asociados a operaciones habituales entre residentes de adquisición de bienes y/o servicios."],["3.16.3.5",47,"3.16.3.5. Lo previsto en los puntos 3.16.3.1. al 3.16.3.4. no resultará aplicable para aquellas operaciones de egresos que correspondan a:\n\ni) operaciones de clientes realizadas en el marco del punto 3.14.2.\n\nii) cancelaciones de financiaciones en moneda extranjera otorgadas por entidades financieras locales, incluyendo los pagos por los consumos en moneda extranjera efectuados mediante tarjetas de crédito o de compra;\n\niii) operaciones comprendidas en el punto 3.13.1.4. en la medida que las mismas sean cursadas en forma automática por la entidad en su carácter de apoderada del beneficiario no residente.\n\niv) las repatriaciones de inversiones de portafolio de no residentes cursadas en el marco de lo dispuesto en el punto 3.13.1.12.\n\nLas entidades por sus operaciones propias en carácter de cliente deberán dar cumplimiento sólo a lo previsto en los puntos 3.16.3.3. y 3.16.3.4."],["3.16.3.6",47,"3.16.3.6. En las declaraciones juradas elaboradas para dar cumplimiento a los puntos 3.16.3.1. y 3.16.3.2. no deberán tenerse en cuenta:\n\ni) las transferencias de títulos valores a entidades depositarias del exterior realizadas o a realizar por el cliente con el objeto de participar de un canje o una operación de recompra de títulos de deuda emitidos por el Gobierno Nacional, gobiernos locales u otros emisores residentes del sector privado. El cliente deberá comprometerse a presentar la correspondiente certificación por los títulos de deuda canjeados.\n\nii) la entrega de activos locales con el objeto de cancelar una deuda con una agencia oficial de crédito o una entidad financiera del exterior, en la medida que se produzca a partir del vencimiento como consecuencia de una cláusula de garantía prevista en el contrato de endeudamiento.\n\niii) las ventas de títulos valores con liquidación en moneda extranjera en el país o en el exterior cuando la totalidad de los fondos obtenidos de tales liquidaciones se haya utilizado o será utilizada dentro de los 10 (diez) días corridos a las siguientes operaciones:\n\na) Pagos a partir del vencimiento de capital o intereses de nuevos endeudamientos financieros comprendidos en el punto 3.5., desembolsados a partir del 02/10/23 y que contemplen como mínimo 1 (un) año de gracia para el pago de capital.\n\nb) Repatriaciones del capital y rentas asociadas a las inversiones directas de no residentes recibidas a partir del 02/10/23, en la medida que la repatriación se produzca como mínimo 1 (un) año después de la concreción del aporte de capital y se haya dado cumplimiento a los mecanismos legales previstos en tales casos.\n\nc) Pagos a partir del vencimiento de capital o intereses de títulos de deuda emitidos a partir del 02/10/23 con registro público en el país no comprendidos en el punto 3.5., denominados y suscriptos en moneda extranjera, con servicios pagaderos en moneda extranjera y que contemplen como mínimo 2 (dos) años de gracia para el pago de capital.\n\nd) Pagos a partir del vencimiento de capital o intereses de endeudamientos financieros comprendidos en el punto 3.5. que no generen desembolsos por ser refinanciaciones de capital y/o intereses de operaciones contempladas en los incisos a) y c) precedentes, en la medida que las refinanciaciones no anticipen el vencimiento de la deuda original.\n\ne) Pagos a partir del vencimiento de capital o intereses de títulos de emitidos con registro público en el país no comprendidos en el punto 3.5., denominados en moneda extranjera, con servicios pagaderos en moneda extranjera y que no generen desembolsos por ser refinanciaciones de capital y/o intereses de operaciones contempladas en el inciso c) precedente en la medida que las refinanciaciones no anticipen el vencimiento de la deuda original.\n\nEn todos los casos el cliente deberá presentar una declaración jurada dejando constancia de que los fondos oportunamente recibidos por las operaciones detalladas en los incisos a) a c) precedentes se utilizaron en su totalidad para concretar pagos en el país relacionados con la concreción de inversiones en la República Argentina.\n\niv) las ventas con liquidación en moneda extranjera en el país o en el exterior de los Bonos para la Reconstrucción de una Argentina Libre (BOPREAL) o las transferencias de estos bonos a depositarios en el exterior, cuando sean realizados por hasta el monto adquirido en la suscripción primaria por aquellos que participaron en dicha instancia.\n\nv) las ventas con liquidación en moneda extranjera en el exterior o las transferencias a depositarios del exterior que concreten los importadores de bienes y servicios que hayan adquirido en una suscripción primaria Bonos para la Reconstrucción de una Argentina Libre (BOPREAL) por deudas de importaciones de bienes y servicios elegibles en los puntos 4.4. y 4.5., cuando el valor de mercado de estas operaciones no supere a la diferencia entre el valor obtenido por la venta con liquidación en moneda extranjera en el exterior de bonos BOPREAL adquiridos en las suscripciones primarias citadas y su valor nominal, si el primero resultase menor."],["3.16.3.7",49,"3.16.3.7. La entidad también podrá considerar cumplimentado lo indicado en los puntos 3.16.3.3. y 3.16.3.4. cuando:\n\ni) el cliente haya presentado una declaración jurada dejando constancia de que en el plazo previsto en el punto 3.16.3.4., salvo por aquellos directamente asociados a operaciones habituales en el marco del desarrollo de su actividad, no ha entregado en el país fondos en moneda local ni otros activos locales líquidos -excepto fondos en moneda extranjera depositados en entidades financieras locales- a ninguna persona humana o jurídica,\n\nii) el cliente haya presentado una declaración jurada rubricada por cada persona humana o jurídica detallada en el punto 3.16.3.3. a la cual el cliente le haya entregado fondos en los términos previstos en el punto 3.16.3.4., dejando constancia de lo requerido en los puntos 3.16.3.1., 3.16.3.2. y 3.16.3.4.\n\niii) el cliente haya presentado una declaración jurada rubricada por cada persona humana o jurídica detallada en el punto 3.16.3.3., en la cual deje constancia de que:\n\na) que cumple lo requerido en los puntos 3.16.3.1. y 3.16.3.2.; o\n\nb) que en el plazo previsto en el punto 3.16.3.4., salvo por aquellos directamente asociados a operaciones habituales entre residentes de adquisición de bienes y/o servicios, no ha recibido en el país fondos en moneda local ni otros activos locales líquidos -excepto fondos en moneda extranjera depositados en entidades financieras locales- que hayan provenido del cliente o de alguna persona detallada en el punto 3.16.3.3. a la cual el cliente le haya entregado fondos en los términos previstos en el punto 3.16.3.4.\n\nEn caso de que alguna de las personas detallada en el punto 3.16.3.3. sea un ente perteneciente al sector público nacional, no será necesaria la presentación por parte de ese ente de la declaración jurada requerida en los puntos ii) o iii) precedentes para considerar cumplimentado lo requerido."],["3.16.4",49,"3.16.4. Listado de CUITs con operaciones inconsistentes.\n\nLa entidad deberá verificar previamente a dar curso a operaciones de egresos de fondos al exterior si el cliente está incluido en el listado de CUITs con operaciones inconsistentes en el sistema online implementado por el BCRA a tal efecto y, en caso afirmativo, deberá reforzar las medidas de control para determinar la razonabilidad y genuinidad de las operaciones. Las entidades conservarán la copia de las tareas realizadas en el legajo del cliente.\n\nAnte la detección de inconsistencias en la documentación presentada por un cliente que pretende cursar una operación, las entidades deberán abstenerse de cursar la operación e incorporar los datos de identificación del cliente en el sistema online.\n\nEn todos los casos en que se detectaren indicios de un fraude cambiario, las entidades deberán instrumentar las correspondientes denuncias ante el BCRA en los términos de la Ley de Régimen Penal Cambiario."],["3.16.5",50,"3.16.5. VPU adherido al RIGI con beneficios en materia de cobros de exportaciones de bienes y servicios.\n\nSi el cliente fuese un Vehículo de Proyecto Único (VPU) adherido al Régimen de Incentivo para Grandes Inversiones (RIGI) que haya declarado ante la Autoridad de Aplicación que preveía hacer uso de los beneficios establecidos en el artículo 198 de la Ley 27.742 en materia de cobro de exportaciones de bienes y servicios, deberá darse cumplimiento al requisito complementario previsto en el punto 14.4."],["3.17",50,"3.17. Acceso con “Certificación por los regímenes de acceso a divisas para la producción incremental de petróleo y/o gas natural (Decreto 277/22)”."],["3.17.1",50,"3.17.1. El cliente que cuente con una “Certificación por los regímenes de acceso a divisas para la producción incremental de petróleo y/o gas natural (Decreto 277/22)” podrá acceder al mercado de cambios por hasta el monto de la certificación para realizar:\n\nEn caso de que el cliente haya obtenido el beneficio en virtud de una cesión del beneficiario original en el marco del Decreto 277/22, la entidad deberá contar con una certificación de la entidad encargada del seguimiento de los beneficios del Decreto 277/22 para el beneficiario original en la cual deje constancia de que ha tomado conocimiento de la cesión y que ésta es consistente con lo previsto en el punto 3.17.3."],["3.17.1.1",50,"3.17.1.1. Pagos de capital de deudas originadas en la importación de bienes con registro de ingreso aduanero hasta el 12/12/23."],["3.17.1.2",50,"3.17.1.2. Pagos de capital de deudas originadas en la importación de servicios prestados o devengados a partir del 13/12/23 antes del plazo previsto en el punto 13.2. y/o prestados o devengados hasta el 12/12/23."],["3.17.1.3",50,"3.17.1.3. Pagos de intereses de deudas comerciales por la importación de bienes y servicios cuyo acreedor sea una contraparte vinculada al deudor sin la conformidad previa requerida en el punto 3.3.3."],["3.17.1.4",50,"3.17.1.4. Pagos de utilidades y dividendos a accionistas no residentes en la medida que se verifiquen los requisitos previstos en los puntos 3.4.1. a 3.4.3."],["3.17.1.5",50,"3.17.1.5. Pagos de capital e intereses de endeudamientos financieros con el exterior cuyo acreedor sea una contraparte vinculada al deudor sin la conformidad previa requerida en el punto 3.5.6."],["3.17.1.6",50,"3.17.1.6. Repatriaciones de inversiones directas de no residentes en empresas que no sean controlantes de entidades financieras locales en el marco de lo dispuesto en el punto 3.13.\n\nEn todos los casos, se deberá acreditar el cumplimiento de los restantes requisitos generales y específicos que sean aplicables a la operación en virtud de la normativa cambiaria vigente."],["3.17.2",51,"3.17.2. Los beneficiarios del Régimen de acceso a divisas para la producción incremental de petróleo (RADPIP) y/o Régimen de acceso a divisas para la producción incremental de gas natural (RADPIGN) deberán nominar una única entidad financiera local que será la responsable de emitir las “certificaciones por los regímenes de acceso a divisas para la producción incremental de petróleo y/o gas natural (Decreto 277/22)” y remitirlas a las entidades por las cuales el cliente desee acceder al mercado de cambios.\n\nEn caso de que el cliente sea un beneficiario directo del Decreto 277/22, para quedar habilitada para emitir las certificaciones la entidad también deberá estar nominada por el cliente como responsable de:"],["3.17.2.1",51,"3.17.2.1. la emisión de las “Certificaciones de aumento de las exportaciones de bienes” en el marco del punto 3.18."],["3.17.2.2",51,"3.17.2.2. el seguimiento de todas las operaciones que queden comprendidas en los puntos 7.9. y 7.10.\n\nSi fuese necesario modificar la entidad nominada responsable de lo indicado en los puntos 3.17.2.1. y/o 3.17.2.2., la nueva entidad será considerada responsable una vez que el cambio de entidad haya quedado registrado en el BCRA y la entidad previa le haya remitido el detalle de las certificaciones emitidas a nombre del cliente hasta ese momento."],["3.17.3",51,"3.17.3. La entidad nominada deberá tomar registro de los montos de los beneficios reconocidos por la Secretaría de Energía en el marco del Decreto 277/22 a favor del cliente, dejando constancia del período al que corresponde el beneficio y el monto total del beneficio en dólares estadounidenses obtenido para el período.\n\nEn el caso de que el cliente sea un beneficiario directo del Decreto 277/22, la entidad podrá emitir “certificaciones de los regímenes de acceso a divisas para la producción incremental de petróleo y/o gas natural (Decreto 277/22)” por hasta el monto que surge de considerar el monto acumulado de los beneficios totales reconocidos al cliente por la Secretaría de Energía neto de los montos acumulados por los conceptos detallados a continuación:"],["3.17.3.1",51,"3.17.3.1. los beneficios obtenidos por el cliente en el marco del Decreto 277/22 que hayan sido cedidos a proveedores directos con la convalidación de la Secretaría de Energía."],["3.17.3.2",51,"3.17.3.2. el monto de las aplicaciones de divisas de cobros de exportaciones de bienes a la cancelación de capital de endeudamientos financieros comprendidos en el punto 3.5. y/o la repatriación de inversiones directas, contempladas en el marco de lo dispuesto en los puntos 7.9. y/o 7.10., registradas a partir del 01/07/22."],["3.17.3.3",52,"3.17.3.3. el monto de los vencimientos de capital que, registrarán en los siguientes 365 (trescientos sesenta y cinco) días corridos, aquellos endeudamientos financieros comprendidos en el punto 3.5. que deban ser atendidos con la aplicación de cobros de exportaciones de bienes en el marco de lo dispuesto en los puntos 7.9. y/o 7.10."],["3.17.3.4",52,"3.17.3.4. el monto de las “Certificaciones de aumento de exportaciones de bienes”, emitidas a nombre del beneficiario en el marco del punto 3.18. a partir del 01/07/22.\n\n3.17.3.5 el monto equivalente de los pagos realizados desde el 01/07/22 por el beneficiario en el marco de lo dispuesto en los puntos 3.4.4.4. y/o 3.4.4.5., por utilidades y dividendos generados por aportes de inversión directa liquidados a partir del 17/01/20 y/o por proyectos enmarcados en el “PLAN GAS”, respectivamente."],["3.17.4",52,"3.17.4. La entidad financiera designada por el beneficiario para la emisión de las “Certificaciones por los regímenes de acceso a divisas para la producción incremental de petróleo y/o gas natural (Decreto 277/22)” deberá:"],["3.17.4.1",52,"3.17.4.1. notificar su nombramiento a la Gerencia Principal de Exterior y Cambios del BCRA dentro de los 10 (diez) días corridos de ocurrido."],["3.17.4.2",52,"3.17.4.2. mantener a disposición de la SEFyC un registro de los beneficios obtenidos por el cliente, las certificaciones emitidas y los montos que correspondan a lo previsto en los puntos 3.17.3.1. a 3.17.3.5."],["3.17.4.3",52,"3.17.4.3. cumplimentar los requerimientos de información que establezca el BCRA respecto a este mecanismo."],["3.17.5",52,"3.17.5. Cuando el beneficiario desee modificar la entidad nominada para la emisión de las certificaciones, la entidad a cargo del seguimiento deberá notificarle la voluntad del beneficiario a la nueva entidad.\n\nEn el caso de aceptar, la nueva entidad quedará habilitada para emitir nuevas certificaciones una vez que el cambio de entidad haya sido notificado al BCRA y la entidad previa le haya remitido el detalle de las certificaciones emitidas a nombre del beneficiario hasta ese momento."],["7.1.1",80,"7.1.1. Exportaciones oficializadas a partir del 02/09/19.\n\nEl contravalor en divisas de la exportación hasta alcanzar el valor facturado según la condición de venta pactada deberá ingresarse al país y liquidarse en el mercado de cambios.\n\nEn el caso que el cliente sea un Vehículo de Proyecto Único (VPU) adherido al Régimen de Incentivo para Grandes Inversiones (RIGI) que declaró ante la Autoridad de Aplicación que preveía hacer uso de los beneficios establecidos en el artículo 198 de la Ley 27.742 en materia de cobro de exportaciones de bienes y servicios resultará aplicable lo dispuesto en los puntos 14.1.1. y 14.1.2., según corresponda.\n\nEl ingreso y liquidación de las divisas por el mercado de cambios deberá concretarse en los siguientes plazos a computar desde la fecha del cumplido de embarque otorgado por la Aduana:"],["7.1.1.1",80,"7.1.1.1. 30 (treinta) días corridos para las exportaciones de bienes que correspondan a las posiciones arancelarias: 1001.19.00, 1001.99.00, 1005.90.10 (excepto el maíz pisingallo), 1201.90.00, 1208.10.00, 1507.10.00, 1507.90.19, 1517.90.90 (excepto aquellos que no contengan soja), 2304.00.10 y 2304.00.90."],["7.1.1.2",80,"7.1.1.2. 30 (treinta) días corridos para las exportaciones de bienes que correspondan a las posiciones arancelarias 1003.90.10, 1003.90.80, 1007.90.00 y a las correspondientes al capítulo 27 (excepto la posición 2716.00.00)."],["7.1.1.3",80,"7.1.1.3. 60 (sesenta) días corridos para las operaciones con contrapartes vinculadas que no correspondan a los bienes indicados en los puntos 7.1.1.1. y 7.1.1.2. y las exportaciones correspondientes a los capítulos 26 (excepto las posiciones 2601.11.00, 2603.00.90, 2607.00.00, 2608.00.10, 2613.90.90, 2616.10.00, 2616.90.00 y 2621.10.00) y 71 (excepto las posiciones 7106.91.00, 7108.12.10 y 7112.99.00).\n\nLos exportadores que realizaron operaciones con contrapartes vinculadas que correspondan a bienes comprendidos en el punto 7.1.1.4., en las cuales el importador sea una sociedad controlada por el exportador argentino, podrán solicitar a la entidad encargada del seguimiento de la destinación que extienda el plazo hasta:\n\ni) el plazo previsto en dicho punto cuando el exportador no haya registrado exportaciones por un valor total superior al equivalente a USD 50.000.000 (dólares estadounidenses cincuenta millones) en el año calendario inmediato anterior a la oficialización de la destinación;\n\nii) un plazo de 120 (ciento veinte) días corridos cuando el exportador haya superado el monto indicado en el punto precedente y los bienes exportados correspondan a las posiciones que se detallan a continuación:\n\n0202.30.00.111D, 0202.30.00.115M, 0202.30.00.117R;\n\n0202.30.00.118U, 0202.30.00.121G, 0202.30.00.124N,\n\n0202.30.00.126T, 0202.30.00.131K, 0202.30.00.133P,\n\n0202.30.00.136W, 0202.30.00.137Y, 0202.30.00.141N,\n\n0202.30.00.142Q, 0202.30.00.146Z, 0202.30.00.147B,\n\n0202.30.00.151R, 0202.30.00.943L, 0202.30.00.991Y,\n\n0202.30.00.992A, 0202.30.00.995G, 0203.21.00.000J,\n\n0206.29.90.300P, 0207.14.00.100K, 1901.90.20 (en envases inmediatos\n\nde contenido neto inferior o igual a 1 kg) y 2204.21.00."],["7.1.1.4",81,"7.1.1.4. 180 (ciento ochenta) días corridos para el resto de los bienes."],["7.1.1.5",81,"7.1.1.5. 365 (trescientos sesenta y cinco) días corridos para las operaciones que se concreten en el marco del régimen “EXPORTA SIMPLE”, independientemente del tipo de bien exportado.\n\nIndependientemente de los plazos máximos precedentes, los cobros de exportaciones deberán ser ingresados y liquidados en el mercado de cambios dentro de los 20 (veinte) días hábiles de la fecha de cobro. La posibilidad de utilizar este plazo quedará supeditada en todos los casos al cumplimiento de los plazos previstos en los puntos 7.1.1.1. a 7.1.1.5.\n\nLos montos en moneda extranjera originados en cobros de siniestros por coberturas contratadas, en la medida que los mismos cubran el valor de los bienes exportados, están alcanzados por esta obligación.\n\nEl exportador deberá seleccionar una entidad para que realice el “Seguimiento de las negociaciones de divisas por exportaciones de bienes”. La obligación de ingreso y liquidación de divisas de un permiso de embarque se considerará cumplida cuando la entidad haya certificado tal situación por los mecanismos establecidos a tal efecto."],["7.6",88,"7.6. Incumplidos en gestión de cobro.\n\nUn permiso de embarque será registrado por la entidad de seguimiento en la condición de “Incumplido en gestión de cobro” cuando se haya verificado que el incumplimiento se debe a la falta de pago del importador, por haberse demostrado las situaciones previstas conforme a los puntos 7.6.1. a 7.6.3.\n\nEn todos los casos la entidad deberá obtener la declaración jurada sobre el carácter genuino de lo declarado, firmada por el exportador o quien ejerza su representación legal o un apoderado con facultades suficientes para asumir este compromiso en nombre del exportador.\n\nA excepción de los casos en que la falta de pago del importador se origine en un control de cambios en el país del importador, la figura de “Incumplido en gestión de cobro” no podrá ser aplicada por la entidad de seguimiento cuando se trate de operaciones con contrapartes vinculadas.\n\nSi una vez superados los inconvenientes existentes el importador efectuara el pago, el exportador argentino o en su caso la compañía de seguros de crédito a la exportación deberá ingresar las divisas dentro de los 20 (veinte) días hábiles de la fecha de puesta a disposición de los fondos."],["7.6.1",89,"7.6.1. Control de cambios en el país del importador.\n\nCuando la falta de pago del importador extranjero se deba a la existencia de al menos una de las siguientes situaciones:"],["7.6.1.1",89,"7.6.1.1. El país de destino de la exportación haya implementado restricciones a los giros de divisas al exterior para el pago de importaciones con posterioridad al embarque de la mercadería, y mientras duren estas restricciones, lo cual será acreditado mediante copia con legalización consular, de la normativa que dispone dicho control cambiario."],["7.6.1.2",89,"7.6.1.2. En el país de destino, el acceso al mercado de cambios para el pago de importaciones de bienes está sujeto al requisito de una autorización previa, existiendo documentación que permite a la entidad interviniente considerar que existe una demora en el otorgamiento de estas autorizaciones, que no es atribuible a las partes intervinientes en la operación comercial ni a las entidades financieras participantes."],["7.6.2",89,"7.6.2. Insolvencia posterior del importador extranjero.\n\nCuando el importador extranjero haya caído en estado de insolvencia con posterioridad al embarque de la mercadería y el exportador aporte la siguiente documentación:"],["7.6.2.1",89,"7.6.2.1. Constancia de las publicaciones que hagan saber el inicio del trámite falencial conforme a lo exigido por la legislación vigente en el país en que tramite."],["7.6.2.2",89,"7.6.2.2. Constancia de la presentación efectuada por el exportador para obtener el reconocimiento y pago de su acreencia, certificada por la autoridad interviniente en el proceso, conforme al procedimiento aplicable en el país donde haya debido efectuarla.\n\nLa documentación deberá estar legalizada por autoridad consular o conforme a lo previsto por el Convenio de la Haya del 5 de octubre de 1961, cuando resultase aplicable."],["7.6.3",89,"7.6.3. Deudor moroso.\n\nCuando el exportador mantenga acciones judiciales contra el importador, u otro obligado a efectuar el pago, acreditándolo con copia del escrito de iniciación de demanda certificada por el juzgado interviniente en cuanto a su fecha de inicio y radicación.\n\nLa documentación deberá estar legalizada por autoridad consular o conforme a lo previsto por el Convenio de la Haya del 5 de octubre de 1961, cuando resultase aplicable.\n\nTambién se podrán incluir casos en esta categoría, sin necesidad de que el exportador haya iniciado y mantenga acciones legales, cuando se verifique alguna de las siguientes situaciones:"],["7.6.3.1",90,"7.6.3.1. El exportador demuestre que la operación se encontraba cubierta por una póliza de seguro de crédito a la exportación y haya liquidado los montos cubiertos por la compañía de seguro por el crédito impago, subrogándose ésta los derechos para efectuar las gestiones de cobro, tanto judiciales como extrajudiciales, directamente contra el deudor."],["7.6.3.2",90,"7.6.3.2. Cuando el importador sea un ente del sector público del país destinatario, y el exportador demuestre su gestión de cobro a través de los reclamos efectuados en el marco de la legislación aplicable a la operación."],["7.6.3.3",90,"7.6.3.3. El exportador demuestre en forma fehaciente su gestión de cobro a través de los reclamos efectuados al obligado al pago por compañías de seguro de crédito a la exportación sin que la operación haya sido cubierta por ésta, o por entidades constituidas como agencias de recupero nacionales o del exterior contratadas por el exportador a tal efecto. Esta alternativa sólo será válida en la medida que el valor acumulado pendiente de liquidación adeudado al exportador por el no residente no supere el equivalente a USD 200.000 (dólares estadounidenses doscientos mil)."],["7.6.3.4",90,"7.6.3.4. El exportador demuestre en forma fehaciente su gestión de cobro a través de los reclamos efectuados al obligado de pago sin llegar al inicio de la gestión judicial. Esta alternativa sólo será válida en la medida que en el año calendario considerando las fechas de oficialización de los permisos de embarque, el valor acumulado pendiente de liquidación de estos permisos no supere el equivalente a USD 100.000 (dólares estadounidenses cien mil).\n\nEn los casos encuadrados en los puntos 7.6.3.2. y 7.6.3.4., en la medida que el monto supere el equivalente de USD 25.000 (dólares estadounidenses veinticinco mil) la entidad deberá solicitar adicionalmente la presentación de un informe de auditor externo, que certifique: monto pendiente de cobro, registración contable del crédito, sus previsiones o castigos, acciones iniciadas para la cobranza, adjuntando copia de la documentación respaldatoria de dicha gestión (notas, correos electrónicos, telegramas, cartas documento, contratos, constancia de las gestiones realizadas, etc.)."],["10.2",130,"10.2. Definiciones."],["10.2.1",130,"10.2.1. Pagos de importaciones argentinas de bienes.\n\nSe consideran importaciones argentinas de bienes a aquellas operaciones que cuenten con el correspondiente registro de ingreso aduanero de los bienes ante la Agencia de Recaudación y Control Aduanero (ARCA) de la República Argentina.\n\nEl pago de importaciones de bienes comprende a todo concepto que forme parte de la condición de compra pactada registrada en la factura emitida por el proveedor del exterior.\n\nEn esta normativa se distinguen dos tipos de pagos de importaciones argentinas de bienes:"],["10.2.1.1",130,"10.2.1.1. Pagos de importaciones que cuentan con registro de ingreso aduanero."],["10.2.1.2",130,"10.2.1.2. Pagos de importaciones de bienes con registro de ingreso aduanero pendiente.\n\nEn este último caso, los pagos cursados quedarán sujetos a un seguimiento para verificar que se efectúe el registro de ingreso aduanero de los bienes en los plazos previstos en la normativa."],["10.2.2",130,"10.2.2. Registro de ingreso aduanero.\n\nA los efectos de esta norma se considera que una importación de bienes cuenta con el registro de ingreso aduanero cuando el importador realizó la oficialización del despacho de importación para su posterior despacho a plaza de los bienes.\n\nTambién se da cumplimiento a dicho registro cuando los bienes son ingresados al país con despacho a plaza a través de Solicitud Particular o Courier o se cumplimentó el trámite aduanero por el ingreso de bienes del exterior a zonas francas nacionales y dicho ingreso se corresponde con una venta de bienes de un no residente a un residente.\n\nNo se incluyen los registros aduaneros por importaciones suspensivas de depósitos de almacenamiento ni los ingresos de importaciones temporarias sin giro de divisas."],["10.2.3",131,"10.2.3. Condición de compra pactada.\n\nCondición acordada entre las partes que fija el momento en el que se considera cumplida la obligación de entrega de los bienes del exportador al importador, quedando fijados los costos a cargo de cada una de las partes."],["10.2.4",131,"10.2.4. Deuda comercial por importación de bienes.\n\nA los efectos del acceso al mercado de cambios, corresponde considerar deudas comerciales por financiaciones de importaciones de bienes a los siguientes endeudamientos:"],["10.2.4.1",131,"10.2.4.1. Financiación a cualquier plazo otorgada por el proveedor del exterior."],["10.2.4.2",131,"10.2.4.2. Financiación a cualquier plazo otorgada por una agencia de crédito a la exportación del exterior para financiar la compra de importaciones argentinas de bienes u otras deudas que tengan origen en operaciones de importación en las que el acreedor sea una agencia oficial de crédito a la exportación."],["10.2.4.3",131,"10.2.4.3. Financiación a cualquier plazo otorgada por una entidad financiera del exterior, donde los desembolsos en divisas se aplican, neto de gastos, directa e íntegramente al pago anticipado y/o a la vista y/o diferido al proveedor del exterior."],["10.2.4.4",131,"10.2.4.4. Financiación a cualquier plazo otorgada por una entidad financiera local donde los desembolsos en divisas se aplican, neto de gastos, directa e íntegramente al pago anticipado y/o a la vista al proveedor del exterior."],["10.2.4.5",131,"10.2.4.5. Financiación a plazos no superiores a los 365 (trescientos sesenta y cinco) días corridos desde la fecha de embarque otorgada por una entidad financiera local como complemento de la financiación del exterior."],["10.2.4.6",131,"10.2.4.6. Financiación a cualquier plazo otorgada por una entidad financiera local como complemento de la financiación del exterior contemplada en los puntos anteriores, siempre que la misma sea otorgada con la apertura de una carta de crédito o letras avaladas, o con un crédito aprobado en firme por la entidad, con anterioridad a la fecha de embarque.\n\nEn estos casos, la entidad debe contar con: a) los documentos de embarque dentro de los 50 (cincuenta) días hábiles siguientes a la fecha de embarque; y b) con documentación fehaciente que avale que la fecha de otorgamiento del crédito por la entidad local es anterior a la fecha de embarque del bien."],["10.2.4.7",132,"10.2.4.7. Cuotas pendientes de contratos de alquiler de bienes con opción de reemplazo, compra o devolución."],["10.2.4.8",132,"10.2.4.8. Las operaciones de financiación del exterior otorgadas en las condiciones de los puntos inmediatos precedentes, que registren cambios en el acreedor externo sin que se modifiquen las condiciones financieras de ésta y las restantes cláusulas contractuales del financiamiento original."],["10.2.4.9",132,"10.2.4.9. Las refinanciaciones de cualquiera de las operaciones de los puntos inmediatos precedentes que fueran otorgadas por el acreedor.\n\nLos pagos por deudas originadas en importaciones de bienes que no encuadren como deudas comerciales de importación se regirán por las normas que sean aplicables para la cancelación de servicios de capital de préstamos financieros."],["10.2.5",132,"10.2.5. Proveedor del exterior.\n\nA los efectos de la normativa cambiaria se considerará proveedor del exterior a quien ha emitido o emitirá la factura comercial en el exterior a nombre del comprador residente que accede al mercado de cambios.\n\nAsimismo, las entidades podrán considerar como equivalente a un pago a un proveedor del exterior, a aquellos pagos que se realicen a un beneficiario del exterior distinto de quien emitió la factura comercial, en la medida que cuenten con documentación que le permita acreditar que ambas empresas del exterior forman parte de un mismo grupo económico y que la intervención de ambas en la operación está asociada a cuestiones administrativas y/u operacionales internas de dicho grupo, que son ajenas a la voluntad del importador argentino.\n\nLas entidades también podrán admitir la afectación de bienes remitidos por una empresa distinta de la que fuera beneficiaria del pago sin registro de ingreso aduanero cuando se verifique lo indicado en párrafo precedente."],["10.2.6",132,"10.2.6. Sistema de Seguimiento de Pagos de Importaciones (SEPAIMPO).\n\nEl sistema de “Seguimiento de Pagos de Importaciones” (SEPAIMPO) permite monitorear los pagos asociados a una oficialización de importación, como así también la demostración del ingreso de los bienes al país con relación a pagos efectuados con anterioridad al registro de ingreso aduanero de los bienes.\n\nEl sistema SEPAIMPO incorpora la información de las oficializaciones de importación, las operaciones cursadas por el mercado de cambios asociadas a importaciones de bienes y los datos que deben suministrar al sistema las entidades a cargo del seguimiento de las oficializaciones y de los pagos realizados con anterioridad al registro de ingreso aduanero.\n\nLa entidad nominada por el importador para realizar el seguimiento de las oficializaciones de importación en el marco del SEPAIMPO es la responsable de verificar el cumplimiento de las condiciones estipuladas en la presente normativa que habilitarán el acceso al mercado de cambios y/o la afectación de una oficialización a la regularización de un pago con registro aduanero pendiente."],["10.2.7",133,"10.2.7. Deuda de entidades financieras por líneas de crédito del exterior aplicadas a la financiación de importaciones de bienes.\n\nCorresponde a la deuda de las entidades financieras locales por la utilización de líneas de crédito del exterior aplicadas a la financiación de importaciones argentinas de bienes y de los servicios contenidos en la condición de compra pactada, en la medida que la misma califique como deuda comercial según lo dispuesto en el punto 10.2.4."],["10.2.8",133,"10.2.8. Otras compras de bienes al exterior.\n\nComprende los siguientes casos:"],["10.2.8.1",133,"10.2.8.1. Insumos, equipos y repuestos destinados a la construcción, reparación, mantenimiento o reemplazo de partes de instalaciones de producción y tratamiento de hidrocarburos off shore."],["10.2.8.2",133,"10.2.8.2. Bienes destinados a su venta en tiendas libres de impuestos según régimen de la Ley 22.056."],["10.2.8.3",133,"10.2.8.3. Bienes ingresados a depósitos francos habilitados de acuerdo con la Resolución 2.676/79 de la Administración Nacional de Aduanas."],["10.2.8.4",133,"10.2.8.4. Compras de bienes que no pasan por el país y se venden al exterior."],["10.3",133,"10.3. Pagos de importaciones de bienes que cuentan con registro de ingreso aduanero."],["10.3.1",133,"10.3.1. Operaciones comprendidas.\n\nEn la medida que corresponda a operaciones que cuenten con el registro de ingreso aduanero quedan comprendidos:"],["10.3.1.1",133,"10.3.1.1. Pagos contra la presentación de la documentación de embarque."],["10.3.1.2",133,"10.3.1.2. Pagos de deudas comerciales por importaciones de bienes."],["10.3.1.3",133,"10.3.1.3. Cancelación por parte de las entidades financieras de garantías comerciales de importaciones de bienes."],["10.3.2",134,"10.3.2. Requisitos de acceso para el pago de oficializaciones de importación comprendidas en el SEPAIMPO.\n\nLa entidad interviniente podrá dar acceso al mercado de cambios para el pago al exterior de importaciones de bienes que cuentan con registro de ingreso aduanero que constan en el SEPAIMPO, en la medida que verifique previamente la totalidad de los siguientes requisitos:"],["10.3.2.1",134,"10.3.2.1. Certifica en carácter de entidad encargada del seguimiento de la oficialización que se cumplen las condiciones que se enuncian a continuación o cuenta con una certificación para realizar el pago emitida por la entidad que tiene tal responsabilidad\n\ni) Cuenta con constancia del registro aduanero del ingreso al país de los bienes que originan el pago a cancelarse.\n\nii) Cuenta con copia de factura comercial emitida en el exterior a nombre del cliente residente en el país, que efectúa la compra al exterior, donde conste nombre y dirección del emisor, nombre del importador argentino, la cantidad y descripción de la mercadería, condición de venta y valor de la factura.\n\niii) Cuenta con copia del Documento de Transporte (Conocimiento de Embarque – Carta de Porte – Guía Aérea).\n\niv) Que la información que surge de la factura comercial y del Documento de Transporte sea consistente con la que figura en los registros aduaneros, considerando las normas de declaración aduanera aplicables.\n\nv) Que la documentación presentada le permita establecer la fecha de vencimiento de la obligación con el exterior por parte del importador o, en su defecto, que la operación no tiene una fecha de vencimiento pactada.\n\nvi) Que, en caso de tratarse de operaciones financiadas, la documentación presentada le permite calificar a la misma como una deuda por importaciones de bienes según lo dispuesto en el punto 10.2.4.\n\nvii) Que el total de los pagos realizados con imputación a la oficialización de importación, incluyendo el pago cuyo curso se está solicitando, no supera el monto facturado en la condición de compra pactada.\n\nviii) Que el beneficiario del pago a realizar sea el proveedor del exterior o, en su caso, la entidad financiera del exterior o la agencia oficial de crédito que financió la compra al proveedor del exterior en la medida que las operaciones encuadren como deuda comercial por importaciones de bienes, o el no residente que compró el crédito al acreedor comercial del exterior y en la medida que no se modifiquen las condiciones en las que se otorgó el crédito.\n\nix) Cuenta con constancia de que la operación se encuentra declarada, en caso de corresponder, en la última presentación vencida del “Relevamiento de activos y pasivos externos”.\n\nx) En el caso de importaciones oficializadas con anterioridad al 01/11/19, cuenta con una declaración jurada consignando el saldo de deuda pendiente a la fecha, firmada por el importador o quien ejerza su representación legal o un apoderado con facultades suficientes para asumir este compromiso en nombre del importador."],["10.3.2.2",135,"10.3.2.2. La venta de las divisas es cursada con débito en cuentas del cliente en entidades financieras locales por alguna de las modalidades de medios de pago vigentes."],["10.3.2.3",135,"10.3.2.3. El pago no se realiza con anterioridad a la fecha de vencimiento de la obligación con el exterior.\n\nEste requisito no resultará aplicable cuando el cliente sea un Vehículo de Proyecto Único (VPU) adherido al Régimen de Incentivo para Grandes Inversiones (RIGI) y se cancelen financiaciones comerciales en el marco de lo previsto en el punto 14.2.1."],["10.3.2.4",135,"10.3.2.4. Declaración jurada comprometiéndose a liquidar en el mercado de cambios, dentro de los 20 (veinte) días hábiles de su puesta a disposición, las divisas que pudiera percibir en devolución de pagos de importaciones efectuados con acceso al mercado de cambios. Esta declaración deberá ser firmada por el importador o quien ejerza su representación legal o un apoderado con facultades suficientes para asumir este compromiso en nombre del importador."],["10.3.2.5",135,"10.3.2.5. Si se trata de una importación de bienes con registro de ingreso aduanero hasta el 12/12/23, la entidad deberá verificar que la operación encuadra en alguna de las situaciones previstas en el punto 10.11.\n\nLos clientes podrán suscribir Bonos para la Reconstrucción de una Argentina Libre (BOPREAL) por hasta el monto de la deuda pendiente de pago por estas operaciones en la medida que se cumplan los requisitos previstos en el punto 4.4."],["10.3.2.6",135,"10.3.2.6. En todos los casos la entidad deberá, al momento de dar acceso al mercado de cambios, contar con la convalidación de la situación de la operación en el sistema online implementado por el BCRA a tales efectos.\n\nLos casos que no encuadren en lo expuesto precedentemente quedan sujetos a la conformidad previa del BCRA, debiendo los pedidos ser canalizados por una entidad autorizada a realizar este tipo de pagos."],["10.3.3",136,"10.3.3. Requisitos de acceso para pagos de importaciones de bienes ingresadas por Solicitud Particular o Courier que no constan en el SEPAIMPO.\n\nLa entidad interviniente podrá dar acceso al mercado de cambios para el pago al exterior de importaciones de bienes ingresadas por Solicitud Particular o Courier y que no constan en el SEPAIMPO en la medida que verifique previamente que se cumplen la totalidad de los requisitos detallados en el punto 10.3.2., incluyendo aquellos enunciados en el punto 10.3.2.1.\n\nLa entidad deberá intervenir, dejando constancia de la fecha y monto pagado al exterior, copia de la “Solicitud Particular” autenticada por el Servicio Aduanero interviniente que demuestre la efectiva nacionalización de los bienes. En dicha documentación, debe constar la identificación de la factura, que permita determinar el detalle y monto de los bienes despachados.\n\nEn el caso de operaciones anteriores al 02/09/19, la entidad deberá intervenir la documentación aduanera dejando constancia del monto de deuda pendiente al 31/08/19 declarado por el importador."],["10.3.4",136,"10.3.4. Requisitos adicionales para la cancelación de importaciones de material bélico secreto.\n\nLa entidad que interviene adicionalmente deberá considerar los siguientes elementos:"],["10.3.4.1",136,"10.3.4.1. En el caso de que se hubiera transferido el derecho de disponer de la mercadería en el documento de transporte, con antelación a su importación, factura emitida en el país por la persona humana o jurídica residente que figura como comprador en la factura emitida por el proveedor, donde consta la cantidad y descripción de la mercadería, precio unitario y total y demás requisitos establecidos por la ARCA, emitida a nombre de la persona humana o jurídica residente que factura la venta de los bienes a nombre de la Fuerza Armada o de Seguridad que efectúa el despacho a plaza de los bienes."],["10.3.4.2",136,"10.3.4.2. Copia del documento de salida de zona primaria aduanera."],["10.3.4.3",136,"10.3.4.3. Copia de la Solicitud Particular autenticada por autoridad aduanera competente en la que conste la salida a plaza de los bienes."],["10.3.4.4",136,"10.3.4.4. En la medida que la verificación de la mercadería por parte de la Aduana no conste en la Solicitud Particular, copia del certificado y/o constancia de autorización emitido por la Fuerza Armada o de Seguridad interviniente, dirigida al Servicio Aduanero, en el que consta el detalle de la operación de que se trata, de conformidad a los términos del Decreto 2.921/70."],["10.3.5",137,"10.3.5. Pagos de importaciones de bienes ingresadas desde zonas francas con transferencia aduanera de dominio del exportador al importador.\n\nLa entidad interviniente podrá dar acceso al mercado de cambios para el pago al exterior de importaciones de bienes ingresadas desde zonas francas con transferencia aduanera de dominio del exportador al importador en la medida que verifique previamente que se cumplen la totalidad de requisitos detallados en el punto 10.3.2., reemplazando lo requerido en los incisos i), iii) y iv) del punto 10.3.2.1. por lo siguiente:"],["10.3.5.1",137,"10.3.5.1. Se presente el formulario ZFE de oficialización de ingreso de los bienes al país."],["10.3.5.2",137,"10.3.5.2. Se presente el documento de Transferencia Aduanera de Dominio autorizado por la aduana, del exportador no residente al importador local que registra el ingreso de los bienes al país."],["10.3.5.3",137,"10.3.5.3. La información que surge de la factura comercial sea consistente con la información que figura en el formulario ZFE del registro de ingreso aduanero, considerando las normas de declaración aduanera aplicables."],["10.3.5.4",137,"10.3.5.4. Se cuente con la certificación de la entidad a cargo del seguimiento del ZFI de que dicho formulario de registro de ingreso aduanero a zona franca ha sido inhabilitado para la realización de pagos por no corresponder a una venta de un no residente a un residente y de que se ha reportado el ZFE presentado como asociado al ZFI.\n\nLa entidad que cursa el pago al exterior deberá intervenir el documento aduanero ZFE correspondiente al ingreso de los bienes al país desde zona franca."],["10.3.6",137,"10.3.6. Pagos de importaciones con cartas de crédito o letras avaladas emitidas u otorgadas por entidades financieras locales.\n\nLa entidad tendrá acceso al mercado de cambios para cancelar cartas de crédito o letras avaladas emitidas u otorgadas para garantizar operaciones de importaciones de bienes que tengan el registro aduanero de los bienes, incluso cuando no se cumplan los requisitos establecidos para el acceso del cliente, en la medida que cuente con la documentación que demuestre que, al momento de la apertura o emisión por parte de la entidad, se cumplían las condiciones que resultaban aplicables según la fecha en que se emitió u otorgó la carta de crédito o letra avalada y el tipo de operación garantizada por la entidad.\n\nEn el caso de cartas de crédito o letras avaladas emitidas u otorgadas a partir del 13/12/23, la entidad deberá contar con la documentación que demuestre que, al momento de la apertura o emisión, la operación garantizada correspondía a una importación de bienes con registro de ingreso aduanero a partir de dicha fecha y, salvo que la operación quedase comprendida en la situación prevista en el punto 10.10.2.11., que el pago garantizado debía ser concretado por el cliente a partir de la fecha que resultaba de adicionar el plazo en días corridos que le correspondía al bien por el punto 10.10.1. más otros 15 (quince) días corridos a la fecha estimada de arribo de los bienes al país.\n\nPara aquellas emitidas u otorgadas a partir del 14/04/25, en la medida que se cumplan las restantes condiciones, también se admitirá que el pago garantizado tuviera que ser concretado a partir de la fecha estimada de embarque de los bienes en origen más un plazo adicional de 15 (quince) días corridos cuando correspondía a la porción de una operación por la cual el cliente hubiese podido realizar pagos a la vista en virtud de lo previsto en los puntos 10.10.2.1. o 10.10.2.2.\n\nLas condiciones aplicables para las cartas de crédito o letras avaladas emitidas u otorgadas hasta el 12/12/23 fueron oportunamente receptadas en el punto 10.3.6. del Anexo de la Comunicación A 7914.\n\nEl boleto de venta deberá efectuarse a nombre de la propia entidad en calidad de cliente por el concepto “B14. Cancelación de garantías comerciales de entidades financieras por importaciones de bienes con registro de ingreso aduanero”."],["10.3.7",138,"10.3.7. Registro cambiario de los pagos de importaciones con registro de ingreso aduanero.\n\nEl boleto de cambio de venta se realizará por los conceptos “B06. Pagos diferidos de importaciones de bienes (excepto bienes de capital)”, “B14. Cancelación de garantías comerciales de entidades financieras por importaciones de bienes con registro de ingreso aduanero”, “B15. Pagos de deudas comerciales por la importación de bienes con agencias oficiales de crédito o una entidad financiera del exterior o que cuente con garantía otorgada por las mismas” o “B22. Pagos diferidos de importaciones de bienes de capital”, según corresponda, debiéndose identificar el número de la oficialización del despacho de importación o del documento por el cual se produjo el registro de ingreso aduanero.\n\nLos conceptos mencionados serán aplicables a todo monto pagado que forme parte de la condición de compra pactada registrada en la factura asociada a la oficialización del despacho de importación. Si en el monto total de la transferencia se incluyeran otros conceptos que no forman parte de la condición de compra pactada, se deberán elaborar boletos diferenciados con las formalidades habituales por cada concepto involucrado.\n\nCuando la concertación de cambio por la venta de divisas para el pago de importaciones a un mismo beneficiario del exterior involucre el pago de dos o más oficializaciones de despachos de importación, se podrá confeccionar un único boleto de cambio por el monto total de la transferencia, que deberá contener un anexo con la firma del cliente en el cual conste el listado de las oficializaciones de los despachos de importación y el monto en divisas pagado que corresponde a cada uno."],["13.1",168,"13.1. Disposiciones generales.\n\nLas entidades podrán dar acceso al mercado de cambios por pagos de servicios prestados por no residentes en la medida que se cumplan las siguientes condiciones:"],["13.1.1",168,"13.1.1. El cliente cuenta con la documentación que permite avalar la existencia del servicio."],["13.1.2",168,"13.1.2. En el caso de deudas comerciales por servicios el acceso se produce a partir de la fecha de vencimiento, en la medida que se verifique que la operación se encuentra declarada, en caso de corresponder, en la última presentación vencida del “Relevamiento de activos y pasivos externos”.\n\nA los efectos del acceso al mercado de cambios, corresponde considerar deudas comerciales por la importación de servicios a los endeudamientos originados en la adquisición de servicios a no residentes que sean análogos a aquellos enunciados en el punto 10.2.4. para la importación de bienes.\n\nLos pagos por deudas originadas en la adquisición de servicios a no residentes que no encuadren como deudas comerciales se regirán por las normas que sean de aplicación para la cancelación de servicios de capital de préstamos financieros."],["13.1.3",168,"13.1.3. Si se trata de servicios que fueron o serán prestados o devengados a partir del 13/12/23, la entidad deberá constatar adicionalmente que el pago cumple alguna de las siguientes condiciones:\n\ni) se realiza respetando los plazos detallados en el punto 13.2. según el tipo de servicio; o\n\nii) se realiza antes de los plazos detallados en el punto 13.2. en virtud de que la operación encuadra en alguna de las situaciones previstas en el punto 13.3."],["13.1.4",168,"13.1.4. Si se trata de pagos de deudas por servicios de no residentes que fueron prestados y/o devengados hasta el 12/12/23, la entidad deberá verificar que la operación encuadra en alguna de las situaciones previstas en el punto 13.4.\n\nLos clientes podrán suscribir Bonos para la Reconstrucción de una Argentina Libre (BOPREAL) por hasta el monto de la deuda pendiente de pago por estas operaciones en la medida que se cumplan los requisitos previstos en el punto 4.5."],["13.1.5",168,"13.1.5. En todos los casos la entidad deberá, al momento de dar acceso al mercado de cambios, contar con la convalidación de la situación de la operación en el sistema online implementado por el BCRA a tales efectos.\n\nLos casos que no encuadren en lo expuesto precedentemente quedan sujetos a la conformidad previa del BCRA, debiendo los pedidos ser canalizados por una entidad autorizada a realizar este tipo de pagos."],["13.2.7",170,"13.2.7. se trata de un servicio no comprendido en los puntos 13.2.1. a 13.2.5. que fue provisto por una contraparte vinculada al residente y el pago se concreta:"],["13.2.7.1",170,"13.2.7.1. una vez transcurrido un plazo de 90 (noventa) días corridos desde la fecha de prestación o devengamiento del servicio si esa fecha tuvo lugar a partir del 14/04/25."],["13.2.7.2",170,"13.2.7.2. una vez transcurrido un plazo de 180 (ciento ochenta) días corridos desde la fecha de prestación o devengamiento del servicio si esa fecha es previa al 14/04/25.\n\nLas operaciones originadas en la prestación de servicios por parte de contrapartes vinculadas continuarán alcanzadas por este requisito aun cuando existiese una modificación del acreedor o del deudor que conlleve a que ya no exista una vinculación entre el acreedor y el deudor residente."],["13.4",172,"13.4. Pagos de servicios de no residentes prestados o devengados hasta el 12/12/23.\n\nSe requerirá la conformidad previa del BCRA para el acceso al mercado de cambios para realizar pagos de servicios de no residentes prestados o devengados hasta el 12/12/23, excepto cuando, adicionalmente a los restantes requisitos aplicables, la entidad verifique que:\n\n13.4.1 el pago corresponde a servicios comprendidos en los puntos 13.2.1. o 13.2.2.; o"],["13.4.2",172,"13.4.2. el pago corresponda a la cancelación de deudas por operaciones financiadas o garantizadas con anterioridad al 13/12/23 por entidades financieras locales o del exterior; o"],["13.4.3",172,"13.4.3. el pago corresponda a la cancelación de deudas por operaciones financiadas o garantizadas con anterioridad al 13/12/23 por organismos internacionales y/o agencias oficiales de crédito; o\n\nLas entidades podrán considerar también como operación garantizada por una agencia oficial de crédito a aquella que se encuentre cubierta por una garantía emitida por una aseguradora privada por cuenta y orden de un gobierno nacional de otro país. En todos los casos, la entidad interviniente deberá contar con documentación en la que conste explícitamente tal situación."],["13.4.4",172,"13.4.4. el cliente cuenta por el equivalente al monto a pagar con una “Certificación por los regímenes de acceso a divisas para la producción incremental de petróleo y/o gas natural (Decreto 277/22)” emitida en el marco de lo dispuesto en el punto 3.17.; o"],["13.4.5",172,"13.4.5. el pago se concreta mediante la realización de un canje y/o arbitraje con los fondos depositados en una cuenta local y originados en cobros de capital e intereses en moneda extranjera de los Bonos para la Reconstrucción de una Argentina Libre (BOPREAL); o"],["13.4.6",172,"13.4.6. el pago se concreta en el marco de lo dispuesto en el punto 4.8.4. por un cliente que suscribió BOPREAL Serie 1 por un monto igual o mayor al 50% (cincuenta por ciento) del total pendiente por sus deudas elegibles para los puntos 4.4. y 4.5. con anterioridad al 31/01/24.; o"],["13.4.7",172,"13.4.7. el pago se concreta en el marco de lo dispuesto en el punto 4.8.5. por un cliente que suscribió BOPREAL Serie 1 por un monto igual o mayor al 25% (veinticinco por ciento) del total pendiente por sus deudas elegibles para los puntos 4.4. y 4.5. con anterioridad al 31/01/24; o"],["13.4.8",173,"13.4.8. el pago es concretado a partir del 10/02/24 por una persona humana o una persona jurídica que clasifique como MiPyMe según lo dispuesto en las normas de “Determinación de la condición de micro, pequeña y mediana empresa” y se cumple la totalidad de las siguientes condiciones:\n\ni) El monto total de sus deudas por importaciones de bienes y servicios previas al 13/12/23 pendiente de pago sea menor o igual al equivalente a USD 500.000 (dólares estadounidenses quinientos mil).\n\nii) El cliente haya registrado la totalidad de sus deudas por importaciones de bienes y servicios en el “Padrón de Deuda Comercial por Importaciones con Proveedores del Exterior” establecido por Resolución General Conjunta 5466/23 de la Administración Federal de Ingresos Públicos y la Secretaría de Comercio y concordantes.\n\niii) Los pagos por deudas de bienes o servicios realizados en el marco de los mecanismos previstos en este punto y/o en el punto 10.11.7., en el conjunto de las entidades y por el conjunto de los conceptos, no superen el equivalente al monto declarado en el referido padrón.\n\niv) La operación se encuentra declarada, en caso de corresponder, en la última presentación vencida del “Relevamiento de activos y pasivos externos”.\n\nv) La entidad cuente con una declaración jurada del cliente en la que conste que:\n\na) la totalidad de sus deudas por importaciones de bienes y servicios previas al 13/12/23 han sido declaradas en el “Padrón de Deuda Comercial por Importaciones con Proveedores del Exterior” y el monto total adeudado a la fecha de cierre del mencionado registro no supera el equivalente a USD 500.000 (dólares estadounidenses quinientos mil).\n\nb) los montos abonados por este mecanismo en el conjunto de las entidades y por el conjunto de los conceptos no superan los límites previstos en el punto iii) precedente."],["14.1",175,"14.1. Beneficios relacionados con el ingreso y/o liquidación de cobro de exportaciones de bienes y servicios.\n\nPara un VPU adherido al RIGI que haya declarado ante la Autoridad de Aplicación que preveía hacer uso de los beneficios establecidos en el artículo 198 de la Ley 27.742 en materia de cobro de exportaciones de bienes y servicios resultará de aplicación lo siguiente:"],["14.1.1",175,"14.1.1. Las exportaciones de bienes efectuadas por un VPU adherido al RIGI por un proyecto declarado de Exportación Estratégica de Largo Plazo quedarán exceptuadas de la obligación de ingreso y/o liquidación del contravalor en divisas por un porcentaje del valor percibido según la condición de venta que quedará determinado en base a la fecha en que se concrete la exportación con relación a la fecha de puesta en marcha del VPU reportada al BCRA por la Autoridad de Aplicación:\n\ni) 0% (cero por ciento) embarcada dentro del año de plazo. ii) 20% (veinte por ciento) embarcada luego del plazo de 1 (un) año. iii) 40% (cuarenta por ciento) embarcada luego del plazo de 2 (dos) años. iv) 100% (ciento por ciento) embarcada luego del plazo de 3 (tres) años."],["14.1.2",175,"14.1.2. Las exportaciones de bienes efectuadas por un VPU adherido al RIGI por un proyecto que no fue declarado de Exportación Estratégica de Largo Plazo quedarán exceptuadas de la obligación de ingreso y/o liquidación del contravalor en divisas por un porcentaje del valor percibido según la condición de venta que quedará determinado en base a la fecha en que se concrete la exportación con relación a la fecha de puesta en marcha del VPU reportada al BCRA por la Autoridad de Aplicación:\n\ni) 0% (cero por ciento) embarcada dentro de los 2 (dos) años de plazo. ii) 20% (veinte por ciento) embarcada luego del plazo de 2 (dos) años. iii) 40% (cuarenta por ciento) embarcada luego del plazo de 3 (tres) años. iv) 100% (ciento por ciento) embarcada luego del plazo de 4 (cuatro) años."],["14.1.3",175,"14.1.3. Los cobros por la prestación de servicios a un no residente por parte de un VPU titular de un proyecto adherido al RIGI quedarán exceptuados de la obligación de ingreso y/o liquidación por la totalidad del contravalor en divisas en la medida que el servicio haya sido prestado o devengado a partir de la fecha de puesta en marcha del VPU reportada por la Autoridad de Aplicación al BCRA."],["14.1.4",175,"14.1.4. Los cobros anticipados de exportaciones de bienes, las prefinanciaciones y las posfinanciaciones locales o del exterior quedarán exceptuadas de la obligación de ingreso y liquidación en el mismo porcentaje que le resultará aplicable a la exportación que es financiada.\n\nGrandes Inversiones (RIGI).\n\nEn caso de que la exportación de bienes se concrete finalmente en una fecha por la cual correspondiese quedar exceptuada por un porcentaje menor al considerado al momento de la liquidación del anticipo o prefinanciación, el exportador deberá demostrar el ingreso y liquidación de la diferencia generada para obtener la certificación de cumplido del permiso correspondiente."],["14.1.5",176,"14.1.5. Los cobros de exportaciones de bienes y servicios, anticipos, prefinanciaciones y posfinanciaciones de exportaciones no alcanzados por las excepciones dispuestas en los puntos precedentes, estarán sujetas a la obligación de ingreso y liquidación por el mercado de cambios en los plazos que resultan aplicables en cada caso."],["14.2",176,"14.2. Beneficios relacionados con el acceso al mercado de cambios para operaciones de egreso.\n\nAdicionalmente lo previsto en la normativa general en materia de egresos por el mercado de cambios, en la medida que se cumplan los restantes requisitos aplicables a cada operación, por aquellas financiaciones o aportes de inversión directa recibidos por el VPU adherido a partir de la vigencia de la Ley 27.742, las entidades podrán también dar acceso en las siguientes situaciones:"],["14.2.1",176,"14.2.1. En el marco de lo dispuesto en los puntos 3.3., 3.5., 3.6. y 10.3.2., según corresponda, sin necesidad de contar con la conformidad previa del BCRA si tal requisito estuviese vigente, las entidades podrán darle acceso al cliente para pagar, incluso antes de la fecha de vencimiento, los intereses devengados hasta la fecha de acceso que se encuentren impagos y/o el capital pendiente de:"],["14.2.1.1",176,"14.2.1.1. emisiones de títulos de deuda con registro en el exterior y otros endeudamientos financieros con el exterior ingresados y liquidados en el mercado de cambios."],["14.2.1.2",176,"14.2.1.2. emisiones de títulos de deuda con registro en el país suscriptos íntegramente en el exterior y que fueron ingresados y liquidados en el mercado de cambios."],["14.2.1.3",176,"14.2.1.3. otras emisiones de títulos de deuda con registro en el país denominados en moneda extranjera y que fueron ingresados y/o liquidados en el mercado de cambios."],["14.2.1.4",176,"14.2.1.4. pagarés con oferta pública emitidos en el marco de la Resolución General 1.003/24 de la Comisión Nacional de Valores (CNV) y concordantes, denominados y suscriptos en moneda extranjera y cuyos servicios de capital e intereses sean pagaderos en moneda extranjera en el país, liquidados en el mercado de cambios."],["14.2.1.5",176,"14.2.1.5. financiaciones en moneda extranjera otorgadas por entidades financieras locales que no fueron fondeadas con una línea de crédito de una entidad financiera del exterior, liquidadas en el mercado de cambios.\n\nGrandes Inversiones (RIGI)."],["14.2.1.6",177,"14.2.1.6. financiaciones financieras en moneda extranjera otorgadas por entidades financieras locales fondeadas a partir de una línea de crédito de una entidad financiera del exterior, liquidadas en el mercado de cambios."],["14.2.1.7",177,"14.2.1.7. financiaciones comerciales en moneda extranjera otorgadas por una entidad financiera local fondeadas a partir de una línea de crédito de una entidad financiera del exterior en la cual los desembolsos se aplicaron simultáneamente a realizar por el mercado de cambios pagos de importaciones de bienes de capital al proveedor del exterior o al pago de fletes de importación de bienes de capital, según las disposiciones aplicables en cada caso."],["14.2.1.8",177,"14.2.1.8. financiaciones comerciales otorgadas por el proveedor del exterior para la importación de bienes de capital en la medida que puedan ser computadas como ingresadas y liquidadas en el mercado de cambios por cumplir los requisitos previstos en el punto 14.5.3."],["14.2.1.9",177,"14.2.1.9. financiaciones comerciales otorgadas por una entidad financiera del exterior y/o agencia de crédito del exterior aplicadas a la importación de bienes de capital en la medida que puedan ser computadas como ingresadas y liquidadas en el mercado de cambios por cumplir los requisitos previstos en el punto 14.5.3."],["14.2.1.10",177,"14.2.1.10. préstamos financieros del exterior otorgados por contrapartes vinculadas al cliente aplicados directamente a la importación de bienes de capital en la medida que puedan ser computados como ingresadas y liquidadas en el mercado de cambios por cumplir los requisitos previstos en el punto 14.5.3."],["14.2.1.11",177,"14.2.1.11. emisiones de títulos de deuda denominados en moneda extranjera en la medida que los fondos hayan sido suscriptos íntegramente en el exterior y aplicados en forma directa a la importación de bienes de capital en la medida que puedan ser computadas como ingresadas y liquidadas en el mercado de cambios por cumplir los requisitos previstos en el punto 14.5.3.\n\nEn el caso de que la totalidad de los fondos obtenidos por la financiación no pudiese ser computada como ingresada y liquidada en el mercado de cambios, las entidades también podrán dar acceso al VPU adherido, sin necesidad de contar con la conformidad previa del BCRA si tal requisito estuviese vigente, para realizar:\n\ni) pagos de intereses devengados hasta la fecha de acceso que se encuentren impagos y que correspondan a la porción del capital equivalente a la proporción de los fondos recibidos por el VPU por la financiación que puede computarse como ingresada y liquidada por el mercado de cambios.\n\nii) pagos por capital adeudado que corresponda a la porción del capital equivalente a la proporción de los fondos recibidos por el VPU por la financiación que puede computarse como ingresada y liquidada por el mercado\n\nGrandes Inversiones (RIGI)."],["14.2.2",178,"14.2.2. En el marco de lo dispuesto en el punto 3.4. las entidades también podrán darle acceso al mercado de cambios al VPU para pagar utilidades y dividendos a sus accionistas no residentes, sin necesidad de contar con la conformidad previa del BCRA si este requisito estuviese vigente, cuando el pago corresponda a montos pendientes con el accionista no residente por:\n\ni) la proporción de sus aportes de inversión directa en el VPU que fue ingresada y liquidada por el mercado de cambios, o\n\nii) por sus aportes de inversión directa en especie instrumentados mediante la entrega al VPU de bienes de capital que cumplen las condiciones previstas en el punto 14.5.4."],["14.2.3",178,"14.2.3. En el marco de lo dispuesto en el punto 3.13., las entidades también podrán dar acceso a un VPU adherido al RIGI para concretar, sin necesidad de contar con la conformidad previa del BCRA ni respetar plazos mínimos de permanencia si alguno de estos requisitos estuviese vigente, la repatriación de los aportes de inversión directa de sus accionistas no residentes que fueron destinados a financiar el proyecto en la medida que el monto acumulado de las repatriaciones de capital del no residente sea menor o igual a la suma de los aportes contemplados en los incisos i) y ii) del punto 14.2.2. precedente."],["14.2.4",178,"14.2.4. Las entidades podrán también en el marco del punto 3.13., sin conformidad previa del BCRA si el requisito estuviese vigente, a un cliente no residente para la transferencia al exterior de los fondos que haya percibido en el país por su carácter de acreedor por un endeudamiento con el exterior otorgado a un VPU, en la medida que:\n\ni) los fondos correspondan a un cobro del capital y/o intereses del endeudamiento a partir de pagos realizados por el VPU o a partir de cualquier modalidad que haya permitido el cobro en el país a partir de un incumplimiento del VPU; como ser el pago por otro residente -incluyendo empresas vinculadas al VPU- en carácter de garante.\n\nii) la entidad verifique que el deudor hubiese tenido acceso para realizar el pago a su nombre por cumplimentar las disposiciones normativas aplicables, debiendo quedar constancia en el boleto de cambio de venta la identificación del VPU cuyo endeudamiento ha permitido el acceso.\n\nEn caso de tratarse de la repatriación de un cobro de capital, la entidad deberá registrar la operación en el sistema online a nombre del VPU y obtener la correspondiente convalidación respecto al cumplimiento de lo previsto en el punto 14.4.1.\n\niii) el acceso al mercado de cambios se concrete dentro de los 10 (diez) días hábiles siguientes a la disponibilidad de los fondos por parte del no residente.\n\nGrandes Inversiones (RIGI)."],["14.3",179,"14.3. Otros beneficios."],["14.3.1",179,"14.3.1. Se admite en el marco de lo dispuesto en el punto 7.9. la aplicación por parte de VPU adherido al RIGI de cobros de exportaciones de bienes y servicios sujetos a la obligación de ingreso y liquidación en el mercado de cambios para:\n\ni) pagos de intereses devengados impagos hasta la fecha de aplicación y/o capital pendiente de las operaciones enunciadas en los puntos 14.2.1.1. al 14.2.1.11. en la medida que correspondan a la porción del capital equivalente a la proporción de los fondos recibidos por el VPU por la financiación que puede computarse como ingresada y liquidada por el mercado de cambios.\n\nii) repatriaciones de los aportes de inversión directa de sus accionistas no residentes que fueron destinados a financiar el proyecto en la medida que el monto acumulado de las repatriaciones de capital del no residente sea menor o igual a la suma de sus aportes de inversión directa en el VPU que pueden computarse como ingresados y liquidados por el mercado de cambios.\n\nEn todos los casos, la operación deberá estar incorporada al \"Seguimiento de anticipos y otras financiaciones de exportación de bienes\" y tener asignado el correspondiente número de identificación (número APX)."],["14.3.2",179,"14.3.2. Se admite en los términos previstos en el punto 7.9.5. que los fondos originados en el cobro de exportaciones de bienes y servicios por parte de un VPU adherido, que se encuentran alcanzados por la obligación de ingreso y liquidación en el mercado de cambios, sean acumulados en cuentas del exterior y/o del país destinadas a garantizar la cancelación de los vencimientos de los endeudamientos comprendidos en el punto 3.5."],["14.4",179,"14.4. Requisito complementario para egresos para un VPU que prevé hacer uso de los beneficios en materia de cobros de exportaciones de bienes y servicios.\n\nPara dar acceso al mercado de cambios por cualquier concepto de egreso a un VPU que haya solicitado la inscripción al RIGI indicando ante la Autoridad de Aplicación que preveía hacer uso de los beneficios establecidos en el régimen en materia de cobro de exportaciones de bienes y servicios, adicionalmente a los restantes requisitos que le sean aplicables a la operación, las entidades deberán:"],["14.4.1",179,"14.4.1. contar con una declaración jurada del representante legal del VPU, o un apoderado con facultades suficientes para asumir este compromiso en nombre del VPU, en la que deje constancia de que el importe total de divisas ingresadas desde el exterior y liquidadas en el mercado de cambios por cualquier concepto por parte del VPU ad- herido es, al momento de cada acceso, igual o mayor al monto que surge de sumar el monto de la operación que se pretende cursar al monto total de los accesos al mercado de cambios del VPU para egresos por todo concepto excepto los pagos admitidos de intereses y/o utilidades y dividendos y/o el capital de financiaciones lo- cales contempladas en los puntos 14.2.1.3. al 14.2.1.5.\n\nGrandes Inversiones (RIGI).\n\nLa liquidación en el mercado de cambios de financiaciones en moneda extranjera otorgadas al VPU por una entidad financiera local a partir de una línea de crédito del exterior también deberán ser computadas a favor del VPU como parte de las divisas ingresadas desde el exterior."],["14.4.2",180,"14.4.2. registrar la operación en el sistema online instrumentado por el BCRA y contar con la correspondiente convalidación respecto al cumplimiento de lo previsto en el punto 14.4.1. considerando los ingresos y egresos registrados en el sistema.\n\nEl sistema online tomará en consideración exclusivamente los ingresos de divisas desde el exterior y las aplicaciones de cobros de exportaciones al pago de intereses que hayan quedado incorporados en forma directa en el propio sistema. El correspondiente registro de un ingreso será responsabilidad de la entidad interviniente en la operación.\n\nEste requisito complementario no resultará aplicable cuando el acceso al mercado de cambios del VPU sea con el objeto de realizar alguna de las siguientes operaciones:\n\ni) pagos de intereses admitidos por las financiaciones contempladas en los puntos 14.2.1.1. al 14.2.1.11.\n\nii) pagos de utilidades y dividendos a accionistas no residentes admitidos en el punto 14.2.2.\n\niii) pagos de capital de las financiaciones locales contempladas en los puntos 14.2.1.3. al 14.2.1.5."],["14.5.1",180,"14.5.1. Los beneficios cambiarios del RIGI no podrán ser acumulados con otros incentivos cambiarios existentes o que se creen a futuro."],["14.5.3",181,"14.5.3. Las financiaciones enunciadas en los puntos 14.2.1.8. al 14.2.1.11. podrán ser computadas como ingresadas y liquidadas en el mercado de cambios por un VPU adherido al RIGI cuando una entidad financiera local seleccionada por el VPU haya verificado el cumplimiento de la totalidad de las siguientes condiciones:\n\ni) Existe documentación que demuestra que se trata de una financiación otorgada directamente por el proveedor del exterior de los bienes de capital u otorgada por un tercero habilitado cuyos desembolsos en divisas se aplicaron, neto de gastos, directamente a pagos anticipados, a la vista y/o diferidos al proveedor del exterior del bien de capital y/o a pagos en forma directa al proveedor de servicios de fletes de importaciones de bienes de capital no incluidos en la condición de compra pactada.\n\nii) El VPU haya demostrado el registro de ingreso aduanero de los bienes por un valor igual o mayor al monto total de la financiación que será computada como ingresada y liquidada en el mercado de cambios.\n\nA los efectos del valor de los bienes podrá tomarse todo concepto que forme parte de la condición de compra pactada registrada en la factura emitida por el proveedor del exterior.\n\nSi existiesen fondos destinados al pago de fletes de importaciones de bienes no incluidos en la condición de compra y el importador demostró el registro de ingreso aduanero de los bienes cuyos fletes se abonaron, también se podrá computar el valor de los fletes que consten en la documentación de transporte asociada al registro de ingreso aduanero de los bienes.\n\nLa operación podrá incluir bienes que no revistan la condición de bien de capital en la medida que aquellos que lo sean representen como mínimo el 90% (noventa por ciento) del valor FOB total pagado y la entidad cuente con una declaración jurada del cliente en la cual deje constancia de que los restantes bienes son repuestos, accesorios o materiales necesarios para el funcionamiento, construcción o instalación de los bienes de capital que se están adquiriendo.\n\nLa entidad deberá contar con la correspondiente certificación de la entidad encargada del seguimiento de pago de importaciones de bienes (SEPAIMPO).\n\niii) La entidad financiera ha concretado el registro de la financiación ante el BCRA a través del régimen informativo de operaciones de cambio (RIOC), una vez verificado el registro de ingreso aduanero de los bienes, mediante la confección de dos boletos sin movimiento de fondos con las siguientes características:\n\na) Los boletos deberán quedar registrados, independientemente de cuál sea el momento en que el cliente solicita su registro ante la entidad financiera, en la fecha en que se produjo el registro de ingreso aduanero de los bienes o en la fecha de aplicación del desembolso en divisas de la financiación, si ésta última fuese posterior a la anterior.\n\nGrandes Inversiones (RIGI).\n\nb) El boleto de compra se confeccionará por un código de concepto que identifique que se trata de una financiación comprendida en este mecanismo, debiendo dejar constancia de la identificación del acreedor.\n\nSi la financiación fue otorgada por el propio proveedor, el boleto se registrará por el monto pendiente de cancelación a la fecha del registro del ingreso aduanero de los bienes.\n\nSi la financiación fue otorgada por otros acreedores del exterior habilitados en el boleto con la fecha del registro de ingreso aduanero se registrará la suma de los desembolsos en divisas del acreedor que se aplicaron hasta esa fecha, neto de gastos, directamente a pagos anticipados, a la vista y/o diferidos al proveedor del exterior del bien de capital o a pagos en forma directa al proveedor de servicios de fletes de importaciones de bienes de capital no incluidos en la condición de compra pactada. Si la aplicación del desembolso en divisas fuese posterior a la fecha del registro de ingreso aduanero se realizará un boleto específico en la fecha en que el proveedor recibió el pago.\n\nEn caso de que el VPU contemple la posibilidad de aplicar cobros de exportaciones de bienes a la cancelación del capital o intereses de la financiación, la entidad deberá asignar el correspondiente número de identificación (número APX) para el \"Seguimiento de anticipos y otras financiaciones de exportación de bienes\", el cual quedará a cargo de la propia entidad.\n\nc) El boleto de venta se confeccionará por el monto correspondiente con el código de concepto para los pagos diferidos de importaciones de bienes de capital o al pago de fletes de importaciones de los bienes, según corresponda, dejando constancia que el pago se concreta por el presente mecanismo."],["14.6",183,"14.6. Estabilidad cambiaria aplicable al VPU.\n\nLa normativa alcanzada por la estabilidad cambiaria contemplada en los artículos 201 y 205 de la Ley 27.742 será la aplicable al VPU, conforme lo dispuesto en esos artículos, a la fecha de adhesión al RIGI que surja de las constancias emitidas por la Autoridad de Aplicación.\n\nSe trascribe a continuación la parte pertinente de las disposiciones legales que determinan la estructura general del mercado de cambios:"]]</script>
+<script>
+// Pop-up de referencias: verbatim del corpus del T.O. + glosas de siglas/normas externas.
+(function(){
+  var POP={
+    "Sección 11":{k:"Sección del T.O.",t:"Seguimiento de pagos de importaciones de bienes (SEPAIMPO). Regula cómo las entidades registran y controlan cada pago de importación cursado por el mercado de cambios."},
+    "Sección 14":{k:"Sección del T.O.",t:"Régimen de Incentivo para Grandes Inversiones (RIGI). Reúne los beneficios cambiarios del Vehículo de Proyecto Único adherido: exención de liquidar exportaciones, acceso a egresos sin conformidad previa, aplicación de cobros y estabilidad cambiaria."},
+    "SEPAIMPO":{k:"Sistema de seguimiento",t:"Seguimiento de Pagos de Importaciones de Bienes (Sección 11 del T.O.): el circuito por el que la entidad interviniente registra y controla cada pago de importación cursado por el mercado de cambios."},
+    "SECOEXPO":{k:"Sistema de seguimiento",t:"Seguimiento de las negociaciones de divisas por exportaciones de bienes (Sección 8 del T.O.): la obligación de liquidar se tiene por cumplida cuando la entidad nominada certifica el ingreso y la liquidación del cobro."},
+    "A 6401":{k:"Norma externa · BCRA",t:"Comunicación «A» 6401 (26/12/2017): crea el Relevamiento de activos y pasivos externos. Tener la última presentación vencida al día es requisito de acceso al mercado de cambios para dividendos, deuda e importaciones."},
+    "BOPREAL":{k:"Instrumento del BCRA",t:"Bono para la Reconstrucción de una Argentina Libre: título en dólares emitido por el BCRA para canalizar stock de deuda comercial y de dividendos represados. Surge de las comunicaciones de emisión del BCRA, no del Texto Ordenado."},
+    "MULC":{k:"Sigla",t:"Mercado Único y Libre de Cambios: el mercado de cambios oficial (Decreto 260/02). «Acceder al MULC» es comprar o vender divisas por el canal oficial regulado por el Texto Ordenado."},
+    "RG 5651/25":{k:"Norma externa · ARCA",t:"Resolución General Conjunta ARCA / Secretaría de Industria y Comercio 5651/2025 (25/02/2025): derogó el régimen de licencias de importación (SIMI → SIRA → SEDI). Hoy no hay declaración previa que condicione el registro de ingreso aduanero."},
+    "Ley 27.742":{k:"Norma externa · Ley",t:"«Ley Bases» (2024). Su Título VII crea el RIGI. La Sección 14 del Texto Ordenado es la bajada cambiaria de lo que esta ley y su Decreto reglamentario 749/24 habilitan."}
+  };
+  var FLAT=[];
+  try{ FLAT=JSON.parse(document.getElementById('corpusData').textContent); }catch(e){}
+  // subárbol: el punto pedido + todos sus sub-puntos, en orden del T.O.
+  function subtree(P){ return FLAT.filter(function(e){return e[0]===P||e[0].indexOf(P+".")===0;}); }
+
+  var modal=document.getElementById('citeModal');
+  var mKind=document.getElementById('cmKind'),mNum=document.getElementById('cmTitle'),
+      mBody=document.getElementById('cmBody'),mFoot=document.getElementById('cmFoot');
+  function openPoint(P){
+    var sub=subtree(P); if(!sub.length) return false;
+    mKind.textContent="Texto original · T.O.";
+    mNum.textContent=P;
+    mBody.textContent=sub.map(function(e){return e[2];}).join("\n\n");
+    mBody.style.fontFamily="var(--mono)"; mBody.style.fontSize="13px"; mBody.scrollTop=0;
+    var p0=sub[0][1], p1=sub[sub.length-1][1];
+    mFoot.textContent='Texto Ordenado «Exterior y Cambios» del BCRA · pág. '+(p0===p1?p0:p0+'–'+p1)+' (Com. “A” 8307, 25/08/2025)';
+    modal.hidden=false; document.body.style.overflow='hidden'; return true;
+  }
+  function openGloss(label,d){
+    mKind.textContent=d.k; mNum.textContent=label; mBody.textContent=d.t;
+    mBody.style.fontFamily="var(--sans)"; mBody.style.fontSize="14.5px"; mBody.scrollTop=0;
+    mFoot.textContent='Referencia citada por Divisia';
+    modal.hidden=false; document.body.style.overflow='hidden';
+  }
+  function closeM(){modal.hidden=true;document.body.style.overflow='';}
+  document.getElementById('cmClose').addEventListener('click',closeM);
+  modal.querySelector('.cmodal-back').addEventListener('click',closeM);
+  document.addEventListener('keydown',function(e){if(e.key==="Escape"&&!modal.hidden)closeM();});
+
+  function clickable(label){ return !!POP[label] || subtree(label).length>0; }
+  function mark(){document.querySelectorAll('.cite').forEach(function(c){if(clickable(c.textContent.trim()))c.classList.add('clk');});}
+  mark();
+  var b=document.getElementById('hchatBody');
+  if(b&&window.MutationObserver){new MutationObserver(mark).observe(b,{childList:true,subtree:true});}
+
+  document.addEventListener('click',function(e){
+    var c=e.target.closest('.cite');if(!c)return;
+    var key=c.textContent.trim();
+    if(POP[key]){openGloss(key,POP[key]);return;}
+    openPoint(key);
+  });
+})();
+</script>
+
+</body>
+</html>
